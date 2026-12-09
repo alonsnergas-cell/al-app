@@ -1,0 +1,60 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { currentUserId } from '@/lib/session';
+import { getData } from '@/lib/data';
+import { syncUser } from '@/lib/sync';
+import { db, ok } from '@/lib/db';
+
+export const maxDuration = 60;
+
+/**
+ * The dashboard page was written for Google Apps Script (google.script.run.fn(key, ...args)).
+ * The page's shim sends those calls here as {fn, args}. The first argument (the old access key)
+ * is ignored: the signed-in seller is taken from the session cookie.
+ */
+const FNS: Record<string, (uid: string, args: unknown[]) => Promise<unknown>> = {
+  getData: (uid) => getData(uid),
+  syncNow: async (uid) => (await syncUser(uid, 50)).added,
+  setGoal: async (uid, [, v]) => {
+    ok(await db().from('users').update({ goal: Math.max(0, Math.round(+(v as number) || 0)) }).eq('id', uid));
+    return true;
+  },
+  markInbox: async (uid, [, id, done]) => {
+    ok(await db().from('inbox').update({ done: !!done }).eq('user_id', uid).eq('item_key', String(id)));
+    return true;
+  },
+  setCost: async (uid, [, k, name, us, ov]) => {
+    ok(await db().from('costs').upsert({
+      user_id: uid, k: String(k).slice(0, 200), name: String(name || '').slice(0, 200),
+      us: us === '' || us == null ? null : +(us as number), ov: ov && typeof ov === 'object' ? ov : {}, updated: new Date().toISOString(),
+    }));
+    return true;
+  },
+  imgData: async (_uid, [, url]) => {
+    // Product photos for the share images. Only Etsy's own image server.
+    const u = String(url || '');
+    if (!/^https:\/\/i\.etsystatic\.com\//.test(u)) throw new Error('Not allowed');
+    const r = await fetch(u);
+    if (!r.ok) throw new Error('Image not found');
+    return { data: Buffer.from(await r.arrayBuffer()).toString('base64'), type: r.headers.get('content-type') || 'image/jpeg' };
+  },
+  // Personal features of the original A&L dashboard, not part of the product yet.
+  getSong: async () => null,
+  movieBills: async () => null,
+  getDreams: async () => [],
+  dreamImg: async () => null,
+};
+
+export async function POST(req: NextRequest) {
+  const uid = await currentUserId();
+  if (!uid) return NextResponse.json({ error: 'Signed out. Refresh the page.' }, { status: 401 });
+  let body: { fn?: string; args?: unknown[] };
+  try { body = await req.json(); } catch { return NextResponse.json({ error: 'Bad request' }, { status: 400 }); }
+  const fn = FNS[String(body.fn)];
+  if (!fn) return NextResponse.json({ error: 'Unknown' }, { status: 404 });
+  try {
+    return NextResponse.json({ result: await fn(uid, Array.isArray(body.args) ? body.args : []) });
+  } catch (e) {
+    console.error('rpc', body.fn, e);
+    return NextResponse.json({ error: (e as Error).message || 'Error' }, { status: 500 });
+  }
+}
