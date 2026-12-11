@@ -1,0 +1,49 @@
+import { NextResponse } from 'next/server';
+
+export const dynamic = 'force-dynamic';
+
+/**
+ * Setup check: open /api/diag in the browser. Shows whether each setting looks right and
+ * asks Google and Supabase whether they accept them. Never shows a secret, only its shape.
+ */
+export async function GET() {
+  const raw = (n: string) => process.env[n] || '';
+  const clean = (n: string) => raw(n).trim().replace(/^["']|["']$/g, '').trim();
+  const shape = (n: string) => {
+    const r = raw(n), c = clean(n);
+    return { set: !!c, length: c.length, hadSpacesOrQuotes: r !== c, start: c.slice(0, 7) };
+  };
+  const id = clean('GOOGLE_CLIENT_ID'), secret = clean('GOOGLE_CLIENT_SECRET'), app = clean('APP_URL').replace(/\/$/, '');
+  const out: Record<string, unknown> = {
+    APP_URL: app || '(missing)',
+    redirect_uri_to_register_in_google: `${app}/api/auth/callback`,
+    GOOGLE_CLIENT_ID: id || '(missing)', // public: it appears in every Google sign-in link
+    GOOGLE_CLIENT_ID_looks_right: /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/.test(id),
+    GOOGLE_CLIENT_SECRET: { ...shape('GOOGLE_CLIENT_SECRET'), start: secret.slice(0, 7), looks_right: /^GOCSPX-/.test(secret) },
+    SUPABASE_URL: clean('SUPABASE_URL') || '(missing)',
+    SUPABASE_SERVICE_ROLE_KEY: { ...shape('SUPABASE_SERVICE_ROLE_KEY'), start: undefined },
+    SESSION_SECRET: { set: !!clean('SESSION_SECRET') },
+    ENCRYPTION_KEY: { set: !!clean('ENCRYPTION_KEY') },
+    CRON_SECRET: { set: !!clean('CRON_SECRET') },
+  };
+
+  // Google: a made-up code. "invalid_grant" = Google accepted the ID and secret. "invalid_client" = they don't match.
+  try {
+    const r = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ client_id: id, client_secret: secret, code: 'diag-test', grant_type: 'authorization_code', redirect_uri: `${app}/api/auth/callback` }),
+    });
+    const j = await r.json();
+    out.google_test = j.error === 'invalid_grant' ? 'OK: Google accepts this Client ID + secret' : `PROBLEM: ${j.error} ${j.error_description || ''}`.trim();
+  } catch (e) { out.google_test = `PROBLEM: ${(e as Error).message}`; }
+
+  // Supabase: can the server read the users table?
+  try {
+    const u = clean('SUPABASE_URL').replace(/\/$/, ''), k = clean('SUPABASE_SERVICE_ROLE_KEY');
+    const r = await fetch(`${u}/rest/v1/users?select=id&limit=1`, { headers: { apikey: k, Authorization: `Bearer ${k}` } });
+    out.supabase_test = r.ok ? 'OK: database reachable, tables exist' : `PROBLEM: ${r.status} ${(await r.text()).slice(0, 160)}`;
+  } catch (e) { out.supabase_test = `PROBLEM: ${(e as Error).message}`; }
+
+  return NextResponse.json(out, { headers: { 'Cache-Control': 'no-store' } });
+}
