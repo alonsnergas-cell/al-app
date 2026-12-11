@@ -1,6 +1,7 @@
 /** Server settings, read from environment variables (see .env.example). */
 function need(name: string): string {
-  const v = process.env[name];
+  // Values pasted into Vercel sometimes carry spaces, line breaks or quotes around them.
+  const v = (process.env[name] || '').trim().replace(/^["']|["']$/g, '').trim();
   if (!v) throw new Error(`Missing setting ${name}. Add it in Vercel > Settings > Environment Variables.`);
   return v;
 }
