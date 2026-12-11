@@ -13,7 +13,7 @@ const ERRORS: Record<string, string> = {
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string>> }) {
   if (await currentUserId()) redirect('/app');
   const sp = await searchParams;
-  const err = sp.error ? ERRORS[sp.error] || 'Something went wrong. Please try again.' : '';
+  const err = sp.error ? (ERRORS[sp.error] || 'Something went wrong. Please try again.') + (sp.why ? ` (${sp.why.slice(0, 160)})` : '') : '';
   return (
     <>
       <div className="wrap nav">

@@ -7,6 +7,18 @@ import { env } from '@/lib/env';
 
 /** Google sends the seller back here after they approve. */
 export async function GET(req: NextRequest) {
+  try {
+    return await callback(req);
+  } catch (e) {
+    // Show the reason on the home page instead of a blank 500, so setup problems can be fixed.
+    // Messages come from Google or the database and hold no secrets.
+    console.error('auth callback', e);
+    const why = String((e as Error)?.message || e).replace(/\s+/g, ' ').slice(0, 160);
+    return NextResponse.redirect(new URL(`/?error=server&why=${encodeURIComponent(why)}`, req.url));
+  }
+}
+
+async function callback(req: NextRequest) {
   const p = req.nextUrl.searchParams;
   const back = (path: string) => NextResponse.redirect(`${env.appUrl}${path}`);
   const [state, mode] = (req.cookies.get('al_st')?.value || '').split('.');
