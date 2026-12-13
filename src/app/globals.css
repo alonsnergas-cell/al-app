@@ -95,8 +95,8 @@ html{scroll-behavior:smooth}
 .L-goal i{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.08);margin:10px 0 8px;overflow:hidden}.L-goal u{display:block;width:72%;height:100%;background:linear-gradient(90deg,#86efac,#f2d98a)}
 .L-goal small{color:var(--mute);font-size:12px}
 .L-tg{display:flex;flex-direction:column;gap:10px;padding:6px 24px 24px;margin-top:auto}
-.L-tg div{background:rgba(42,171,238,.12);border:1px solid rgba(42,171,238,.3);border-radius:14px;padding:10px 14px;font-size:12px;color:var(--mute)}
-.L-tg b{color:#7dd3fc}.L-tg span{display:block;color:#fff;font-size:13.5px;margin-top:3px;line-height:1.45}
+.L-tg div{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:16px;backdrop-filter:blur(10px);padding:10px 14px;font-size:12px;color:var(--mute)}
+.L-tg b{color:var(--gold)}.L-tg span{display:block;color:#fff;font-size:13.5px;margin-top:3px;line-height:1.45}
 .L-movie{margin-top:100px;padding:100px 0 60px;background:radial-gradient(ellipse at 30% 0%,rgba(255,40,60,.16),transparent 60%),#07060f;border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06)}
 .L-movie h2 em{background:none;color:#ff4d4d;font-family:Georgia,'Times New Roman',serif;font-style:italic;font-weight:400}
 .L-mvin{display:grid;grid-template-columns:1.2fr .8fr;gap:60px;align-items:center;max-width:1160px}
