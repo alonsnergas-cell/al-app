@@ -77,14 +77,20 @@ body.itr #alGear{display:none}
 #itr .skp{bottom:calc(max(16px,3vh) + env(safe-area-inset-bottom,0px))}
 @media (max-width:700px){
  #itr .t1{top:calc(9vh + env(safe-area-inset-top,0px))}
- #itr .st{bottom:calc(8vh + env(safe-area-inset-bottom,0px));gap:12px 26px}
- #itr .st div{flex:0 0 auto}
- #itr .st:has(div:nth-child(4)) div{flex:0 0 40%}
- #itr .st b{font-size:21px}
+ /* intro numbers on phones: one tidy glass strip, equal columns, under the globe */
+ html #itr .st{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:0;left:16px;right:16px;padding:14px 4px;
+  bottom:calc(9vh + env(safe-area-inset-bottom,0px));border-radius:18px;background:linear-gradient(180deg,rgba(20,26,80,.55),rgba(8,10,34,.55));
+  border:1px solid rgba(242,217,138,.22);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+ html #itr .st div{flex:none;text-align:center;padding:0 6px;min-width:0}
+ html #itr .st div+div{border-left:1px solid rgba(255,255,255,.12)}
+ html #itr .st small{font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html #itr .st b{display:block;font-size:clamp(17px,5.6vw,23px);font-weight:500;overflow:hidden;text-overflow:ellipsis}
+ html #itr .st div:first-child b{color:#f2d98a}
  #itr .t2{bottom:calc(14vh + env(safe-area-inset-bottom,0px))}
  header .nav{max-width:100%;overflow-x:auto;scrollbar-width:none}
  header .nav::-webkit-scrollbar{display:none}
 }
+@media (max-width:360px){html #itr .st small{font-size:9px;letter-spacing:.05em}}
 @media (max-width:380px){header .nav button{padding-left:.55em;padding-right:.55em;font-size:12px}}</style>
 <script>
 // No pinch or double-tap zoom: the dashboard is built for the phone's width, and zooming broke the layout.
