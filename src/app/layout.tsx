@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from 'next';
 
 export const metadata: Metadata = {
   title: 'A&L · Live sales HQ for online sellers',
-  description: 'Every sale on a live 3D globe, real profit after fees and supplier cost, buyer messages, Telegram alerts and a movie of your month. For Etsy sellers and dropshippers, with Shopify, eBay and Amazon next.',
+  description: 'Every sale on a live 3D globe, real profit after fees and supplier cost, buyer messages, phone sale alerts and a movie of your month. For Etsy sellers and dropshippers, with Shopify, eBay and Amazon next.',
   applicationName: 'A&L',
   icons: {
     icon: [{ url: '/icons/favicon-32.png', sizes: '32x32' }, { url: '/icons/icon-192.png', sizes: '192x192' }],

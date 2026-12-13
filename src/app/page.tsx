@@ -48,7 +48,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         {sp.deleted && <div className="okmsg" style={{ maxWidth: 620, margin: '0 auto 20px' }}>Your account and all its data were deleted.</div>}
         <div className="L-pill"><i />Live sales HQ for online sellers</div>
         <h1>Your store never sleeps.<br /><em>Now you can watch it live.</em></h1>
-        <p>Every sale lands on a 3D globe the moment it happens. Real profit after fees and supplier cost, buyer messages in one inbox, Telegram alerts, and a movie of your month.</p>
+        <p>Every sale lands on a 3D globe the moment it happens. Real profit after fees and supplier cost, buyer messages in one inbox, sale alerts on your phone, and a movie of your month.</p>
         <div className="L-ctas"><Cta /><a className="btn ghost" href="#movie">▶ Watch the 60s tour</a></div>
         <div className="L-trust">14 days free · Set up in about a minute · Cancel any time</div>
         <div className="L-plat">
@@ -76,8 +76,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="L-b big"><div className="tx"><h3>Real profit, not revenue</h3><p>Platform fees, refunds and your supplier cost per product, taken off every sale. This is what you actually keep.</p></div><img src="/landing/perf.webp" alt="" /></div>
           <div className="L-b"><div className="tx"><h3>Where is the money coming from?</h3><p>Best countries, best days and the hours your buyers shop, worked out for you.</p></div><img src="/landing/ins.webp" alt="" /></div>
           <div className="L-b"><div className="tx"><h3>Problems, before they hurt</h3><p>Buyer messages, cases, bad reviews and late packages wait for you in one inbox.</p></div><img src="/landing/inb.webp" alt="" /></div>
-          <div className="L-b tg"><div className="tx"><h3>Sale alerts in Telegram</h3><p>A message for every sale, plus a summary every day, week and month.</p></div>
-            <div className="L-tg"><div><b>A&amp;L</b> · now<span>New sale · Lantern Studio<br />+$39.20 profit · Paris</span></div><div><b>A&amp;L</b> · 21:00<span>Daily summary<br />14 orders · +$1,284.60 profit</span></div></div>
+          <div className="L-b tg"><div className="tx"><h3>Sale alerts on your phone</h3><p>Install A&amp;L as an app and get a notification for every new sale, right on your lock screen.</p></div>
+            <div className="L-tg"><div><b>A&amp;L</b> · now<span>New sale · $39.20<br />Lantern Studio · Paris, FR</span></div><div><b>A&amp;L</b> · 2m ago<span>New sale · $86.00<br />Clay &amp; Kiln · Austin, US</span></div></div>
           </div>
           <div className="L-b"><div className="tx"><h3>Goals and dreams</h3><p>Set a monthly goal and the dream it pays for. Watch the bar fill up with every sale.</p></div>
             <div className="L-goal"><div><span>December goal</span><b>72%</b></div><i><u /></i><small>$4,320 of $6,000 · next dream: Thailand ✈️</small></div></div>
@@ -118,7 +118,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="big">$12<small> / month</small></div>
           <div className="L-trial">14 days free, then $12 a month. Cancel any time.</div>
           <ul>
-            <li>Unlimited stores and Gmail accounts</li><li>Live globe, profit, insights and inbox</li><li>Telegram sale alerts and summaries</li><li>The Month movie, every month</li><li>Desktop, iPhone and TV mode</li><li>Shopify, eBay and Amazon when they launch</li>
+            <li>Unlimited stores and Gmail accounts</li><li>Live globe, profit, insights and inbox</li><li>Sale alerts on your phone (installable app)</li><li>The Month movie, every month</li><li>Desktop, iPhone and TV mode</li><li>Shopify, eBay and Amazon when they launch</li>
           </ul>
           <Cta />
         </div>

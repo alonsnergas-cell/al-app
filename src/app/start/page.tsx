@@ -37,7 +37,7 @@ export default async function Start({ searchParams }: { searchParams: Promise<Re
             <div className="big">$0<small> today</small></div>
             <div className="L-trial">{ended ? '$12 a month. Cancel any time.' : 'Then $12 a month. Cancel any time before day 14 and pay nothing.'}</div>
             <ul>
-              <li>Your sales history, loaded in minutes</li><li>Live globe, real profit, insights and inbox</li><li>Telegram alerts and the Month movie</li><li>Desktop, iPhone and TV</li>
+              <li>Your sales history, loaded in minutes</li><li>Live globe, real profit, insights and inbox</li><li>Sale alerts on your phone and the Month movie</li><li>Desktop, iPhone and TV</li>
             </ul>
             <PaddleButton {...paddle()} email={u.email} uid={uid} success={`${env.appUrl}/start?paid=1`} label={ended ? 'Restart my plan' : 'Start free trial'} />
             <div className="note">Secure checkout by Paddle. We remind you before the trial ends.</div>

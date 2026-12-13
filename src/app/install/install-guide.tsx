@@ -49,7 +49,7 @@ const T = {
     sent: 'Sent. It should arrive in a few seconds.',
     notSent: 'Nothing was sent. Turn alerts on first.',
     signIn: 'Sign in to your dashboard first, then come back to this page.',
-    tip: 'Tip: you can also keep Telegram alerts. The app alerts are extra.',
+    tip: 'Each alert arrives a few minutes after the sale, even when the app is closed.',
   },
   he: {
     title: 'A&L בטלפון שלכם',
@@ -87,7 +87,7 @@ const T = {
     sent: 'נשלח. ההתראה תגיע תוך כמה שניות.',
     notSent: 'לא נשלח כלום. הפעילו קודם את ההתראות.',
     signIn: 'התחברו קודם ללוח הבקרה, ואז חזרו לדף הזה.',
-    tip: 'אפשר להמשיך לקבל גם התראות בטלגרם. התראות האפליקציה הן תוספת.',
+    tip: 'כל התראה מגיעה כמה דקות אחרי המכירה, גם כשהאפליקציה סגורה.',
   },
 };
 

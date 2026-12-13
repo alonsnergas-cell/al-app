@@ -34,5 +34,5 @@ Supabase > SQL Editor: paste all of `supabase/push.sql` > Run. Nothing to add in
 Sellers install the app from `/install` (also linked in Settings and shown as a small hint on phones).
 
 ## Later
-- Payments: Paddle (see src/lib/billing.ts for the 4 settings, and run supabase/billing.sql), Telegram alerts per seller, partner view-only link.
+- Payments: Paddle (see src/lib/billing.ts for the 4 settings, and run supabase/billing.sql), partner view-only link.
 - Own domain: Vercel > Settings > Domains; then update APP_URL and the Google redirect URI.
