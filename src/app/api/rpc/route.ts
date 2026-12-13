@@ -3,6 +3,7 @@ import { currentUserId } from '@/lib/session';
 import { getData } from '@/lib/data';
 import { syncUser } from '@/lib/sync';
 import { db, ok } from '@/lib/db';
+import { getListings, optimizeListing, saveListings, setGeminiKey } from '@/lib/listings';
 
 export const maxDuration = 60;
 
@@ -37,6 +38,11 @@ const FNS: Record<string, (uid: string, args: unknown[]) => Promise<unknown>> = 
     if (!r.ok) throw new Error('Image not found');
     return { data: Buffer.from(await r.arrayBuffer()).toString('base64'), type: r.headers.get('content-type') || 'image/jpeg' };
   },
+  // Listing optimizer (Profit page)
+  getListings: (uid) => getListings(uid),
+  saveListings,
+  setGeminiKey,
+  optimizeListing,
   // Personal features of the original A&L dashboard, not part of the product yet.
   getSong: async () => null,
   movieBills: async () => null,

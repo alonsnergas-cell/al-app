@@ -713,7 +713,7 @@ body.mv .mid canvas.zm{animation:zm .42s ease-in}
 (function(){
 var $=function(i){return document.getElementById(i)};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-var STORES=(window.AL_BOOT&&AL_BOOT.stores&&AL_BOOT.stores.length)?AL_BOOT.stores.slice():['Lantern Studio','Clay & Kiln','Paper Moon'];
+var STORES=(window.AL_BOOT&&AL_BOOT.stores&&AL_BOOT.stores.length)?AL_BOOT.stores.slice():['Lantern Studio','Clay & Kiln','Paper Moon'];window.AL_STORES=STORES;
 var CITIES=[['New York','US',40.7,-74],['Los Angeles','US',34,-118.2],['Austin','US',30.3,-97.7],['Chicago','US',41.9,-87.6],['Seattle','US',47.6,-122.3],['Toronto','CA',43.7,-79.4],['London','UK',51.5,-.1],['Manchester','UK',53.5,-2.2],['Berlin','DE',52.5,13.4],['Paris','FR',48.9,2.35],['Amsterdam','NL',52.4,4.9],['Stockholm','SE',59.3,18.1],['Dublin','IE',53.3,-6.3],['Sydney','AU',-33.9,151.2],['Melbourne','AU',-37.8,145],['Tel Aviv','IL',32.1,34.8]];
 var seed=7;function r(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 var PRODS=['Wabi Sabi Ceramic Jar with Wood Lid','Japandi Silk Pendant Light','Rice Paper Globe Pendant Lamp','Stained Glass Flower Table Lamp','Minimalist Tea Canister','Handmade Ceramic Bud Vase','Linen Fabric Chandelier'];
@@ -1619,7 +1619,157 @@ steps();
 #pp .emp{text-align:center;color:var(--pmu);font-style:italic;font-size:22px;padding:40px 0}
 @media(max-width:760px){#pp .scn[data-bg=spot] .bs .sp{width:100%;opacity:.55}#pp .scn[data-bg=spot] .stg{max-width:100%}#pp .bs .cap{display:none}#pp .bw .wl{grid-template-columns:repeat(3,minmax(0,1fr))}#pp .row{grid-template-columns:44px 52px minmax(0,1fr) auto;grid-template-areas:"no im nm vl" "ch ch ch ch" "dt dt dt dt";gap:10px 12px}#pp .no{grid-area:no;font-size:32px}#pp .im{grid-area:im}#pp .row>.nw{grid-area:nm}#pp .ch{grid-area:ch;height:44px}#pp .vl{grid-area:vl}#pp .vl b{font-size:26px}#pp .dt{grid-area:dt}#pp .tm{grid-template-columns:repeat(2,minmax(0,1fr))}#pp .tm div:nth-child(2){border-right:0}#pp .tm div:nth-child(-n+2){border-bottom:1px solid var(--pln)}#pp .lb{height:3vh}#pp .ptop .plogo{width:100%}#pp .mt{letter-spacing:.05em}#pp .mt .sn{display:none}}
 @media(prefers-reduced-motion:reduce){#pp *{animation:none!important}}
+#pp .olb{font:500 10px "IBM Plex Mono",monospace;letter-spacing:.16em;border:1px solid currentColor;padding:2px 6px;margin-left:10px;white-space:nowrap}
+#pp .ol{margin-top:22px;border:1px solid var(--pln);background:linear-gradient(180deg,rgba(226,194,109,.05),rgba(255,255,255,.01));padding:clamp(16px,1.8vw,30px);cursor:default}
+#pp .olh{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 28px;align-items:end}
+#pp .ol small{display:block;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.25em;color:var(--pmu);text-transform:uppercase;margin-bottom:6px}
+#pp .ol small span{letter-spacing:.1em;text-transform:none}
+#pp .ols{font:800 clamp(46px,4.4vw,84px) Inter,system-ui,sans-serif;line-height:.9;letter-spacing:-.04em}
+#pp .ols i{font:500 14px "IBM Plex Mono",monospace;color:var(--pmu);letter-spacing:0;margin-left:4px}
+#pp .olbar{height:4px;background:rgba(255,255,255,.08);margin-bottom:10px}
+#pp .olbar span{display:block;height:100%;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+#pp .olv{grid-column:1/-1;margin:4px 0 0;font-style:italic;font-size:clamp(17px,1.4vw,26px);color:#d8d4c8}
+#pp .olv b{color:var(--pgo);font-style:normal}
+#pp .olc{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+#pp .olc li{display:flex;gap:12px;font:400 clamp(12px,.9vw,15px)/1.5 "IBM Plex Mono",monospace;color:var(--pmu)}
+#pp .olc li b{color:var(--pup);flex:none;width:14px}
+#pp .olc li.x{color:var(--ptx)}
+#pp .olc li.x b{color:var(--pdn)}
+#pp .olgo{margin-top:20px;font:800 clamp(13px,1vw,16px) Inter,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;background:var(--pgo);color:#0a0a0a;border:0;padding:14px 22px;cursor:pointer}
+#pp .olgo:disabled{opacity:.75;cursor:progress;animation:olP 1.1s ease-in-out infinite}
+@keyframes olP{50%{opacity:.45}}
+#pp .olr.in .olt{animation:olIn .6s cubic-bezier(.2,.8,.2,1) both}
+#pp .olr.in .olt:nth-child(2){animation-delay:.15s}#pp .olr.in .olt:nth-child(3){animation-delay:.3s}#pp .olr.in .olt:nth-child(4){animation-delay:.45s}
+@keyframes olIn{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+#pp .olt{margin-top:22px;padding-top:18px;border-top:1px solid var(--pln)}
+#pp .ola{font:800 clamp(17px,1.5vw,28px)/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+#pp .olo{font:400 12px/1.5 "IBM Plex Mono",monospace;color:var(--pdim);text-decoration:line-through;margin:8px 0 0}
+#pp .olr>.olo{text-decoration:none;color:var(--pdn)}
+#pp .oltg{display:flex;flex-wrap:wrap;gap:8px}
+#pp .oltg span{font:500 12px "IBM Plex Mono",monospace;border:1px solid rgba(226,194,109,.45);color:var(--pgo);padding:6px 10px}
+#pp .old{font-size:clamp(17px,1.3vw,24px);line-height:1.45;color:#e8e4d8;margin:0;font-style:italic}
+#pp .olw{margin:0;padding-left:18px;font:400 12px/1.6 "IBM Plex Mono",monospace;color:var(--pmu)}
+#pp .olcp{margin-top:12px;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;background:transparent;color:var(--ptx);border:1px solid var(--pln);padding:8px 12px;cursor:pointer}
+#pp .olcp:hover{border-color:var(--pgo);color:var(--pgo)}
+#pp .olet{display:inline-block;margin-top:24px;font:500 11px "IBM Plex Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:var(--pgo);text-decoration:none;border-bottom:1px solid var(--pgo);padding-bottom:3px}
+@media(max-width:760px){#pp .olb{display:inline-block;margin:6px 0 0}#pp .olh{grid-template-columns:1fr}}
+#pp .alb{border:1px solid var(--pln);padding:clamp(16px,1.8vw,26px);margin:0 0 30px;font:400 clamp(13px,1vw,16px)/1.6 "IBM Plex Mono",monospace;color:var(--pmu)}
+#pp .alb b{color:var(--ptx)}
+#pp .alb details{margin:12px 0 0}#pp .alb summary{cursor:pointer;color:var(--pgo)}#pp .alb ol{margin:10px 0 0;padding-left:20px}
+#pp .alb .alf{display:inline-block;margin-right:10px}
+#pp .alb.on{display:flex;gap:20px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#pp .als{display:flex;gap:clamp(20px,4vw,60px)}
+#pp .als small{display:block;font:500 10px "IBM Plex Mono",monospace;letter-spacing:.25em;text-transform:uppercase;margin-bottom:4px}
+#pp .als b{font:800 clamp(30px,3vw,56px) Inter,system-ui,sans-serif;line-height:1}
+#pp .alh{margin-top:clamp(50px,7vw,100px)}
+#pp .row.u .im{filter:grayscale(1) contrast(1.1) brightness(.7)}
+#pp .row.u .no{color:var(--pdim)}
+#pp .vl .vd{font:800 clamp(14px,1.3vw,24px) Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.02em;line-height:1.1;margin-bottom:6px}
+#pp .vl .vd+span{color:var(--pmu)}
+#pp .alup{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}#pp .alup select{font:500 12px "IBM Plex Mono",monospace;background:#111;color:var(--ptx);border:1px solid var(--pln);padding:12px;min-height:44px}#pp .alup .alf{margin-top:0}#pp .alb.on details,#pp .alb.on .alup,#pp .alsm{flex-basis:100%}#pp .alsm{font-size:11px;color:var(--pdim)}#pp .alms{font:400 12px "IBM Plex Mono",monospace;margin:-18px 0 24px}#pp .olk{margin-top:16px;font:400 12px/1.6 "IBM Plex Mono",monospace;color:var(--pmu)}#pp .olk a{color:var(--pgo)}#pp .olk input{font:16px "IBM Plex Mono",monospace;background:#111;color:var(--ptx);border:1px solid var(--pln);padding:10px;width:min(100%,420px);margin-right:8px}
 </style>
+<script>
+/* ===== Listing optimizer (inside the Profit page) =====
+   ALopt.score(title) -> {s:0-100, checks:[{ok,t,fix}], noun}
+   ALopt.block(p)     -> HTML for the expanded product row
+   ALopt.wire(root, getProduct, ai) -> click handlers (ai(p, cb) returns {title,tags,desc})
+*/
+(function(){
+var NOUN=['floor lamp','table lamp','pendant light','pendant lamp','ceiling light','wall light','lamp shade','lampshade','night light','lantern','chandelier','lamp','light','shade','sconce','vase','mug','cup','bowl','plate','teapot','tea set','planter','pot','candle holder','candle','print','poster','pillow','cushion','rug','blanket','mirror','clock','tray','basket','sculpture','figurine','necklace','ring','earrings','bracelet','bag'];
+var MAT=['paper','rice paper','washi','silk','linen','cotton','fabric','rattan','bamboo','wood','wooden','oak','walnut','ceramic','porcelain','stoneware','clay','glass','brass','metal','marble','stone','wool','leather','pleated'];
+var STY=['japanese','japandi','wabi sabi','minimalist','modern','mid century','boho','scandinavian','nordic','zen','rustic','vintage style','asian','oriental','industrial','art deco','organic'];
+var USE=['bedroom','living room','nursery','office','kitchen','bathroom','entryway','dining','gift','housewarming','decor','home decor','wedding','christmas','mother'];
+var TM=['noguchi','akari','ikea','louis poulsen','artemide','flos','disney','marvel','pokemon','nike','gucci','chanel','muji','apple'];
+var HM=['handmade','hand made','handcrafted','hand crafted','made by me','hand-made','hand-crafted'];
+function has(t,w){return new RegExp('(^|[^a-z])'+w.replace(/ /g,'[\\s-]+')+'([^a-z]|$)').test(t)}
+function find(t,L){for(var i=0;i<L.length;i++)if(has(t,L[i]))return L[i];return''}
+function score(title,ex){
+  ex=ex||{};var T=String(title||'').trim(),t=T.toLowerCase(),c=[],pts=0,max=0;
+  function chk(w,ok,txt,fix){max+=w;if(ok)pts+=w;c.push({ok:!!ok,t:txt,fix:ok?'':fix,w:w})}
+  var noun=find(t,NOUN),pos=noun?t.search(new RegExp(noun.replace(/ /g,'[\\s-]+'))):-1;
+  chk(18,noun&&pos<40,'Buyers see what it is in the first words',noun?'Move "'+noun+'" into the first 40 characters. Etsy and Google cut the title there.':'Say what the product is (lamp, vase, mug…) at the start.');
+  var L=T.length;chk(18,L>=45&&L<=140,'Length '+L+' characters',L<45?'Too short. Add the material and the room it is for.':'Too long. Etsy now ranks short clear titles higher, keep it under 140.');
+  var sep=(T.match(/[|,\/•·–—]| - /g)||[]).length;chk(20,sep<=2,'Reads like a sentence, not a keyword list','You have '+sep+' separators. Etsy asks for a short readable title, and puts the extra keywords in the 13 tags.');
+  var w=t.replace(/[^a-z ]/g,' ').split(/\s+/).filter(function(x){return x.length>3}),seen={},rep=[];w.forEach(function(x){var b=x.replace(/s$/,'');if(seen[b]&&rep.indexOf(x)<0)rep.push(x);seen[b]=1});
+  chk(14,!rep.length,'No repeated words','"'+rep.slice(0,3).join('", "')+'" appear'+(rep.length>1?'':'s')+' twice. Repeats do not rank you higher; move them to tags.');
+  var mat=find(t,MAT);chk(10,mat,mat?'Material: '+mat:'Material','Add what it is made of (paper, silk, ceramic…). Buyers search by material.');
+  var sty=find(t,STY);chk(8,sty,sty?'Style: '+sty:'Style','Add one style word (Japanese, Japandi, minimalist…).');
+  var use=find(t,USE);chk(6,use,use?'Use or room: '+use:'Use or room','Add the room or occasion (bedroom, living room, gift).');
+  var caps=(T.match(/\b[A-Z]{4,}\b/g)||[]).length,emo=/[☀-➿]|[\uD83C-\uDBFF][\uDC00-\uDFFF]|!!/.test(T);
+  chk(16,!caps&&!emo,'Clean look','Remove CAPS words, emoji and "!!". They look like spam in search.');
+  var tm=find(t,TM);chk(16,!tm,'No brand names',tm?'"'+tm.replace(/\b\w/g,function(a){return a.toUpperCase()})+'" is a trademark. Etsy can take the listing down. Say "inspired by the style" in the description only, or drop it.':'');
+  var hm=find(t,HM);chk(0,!hm,'No "handmade" claim',hm?'Say "handmade" only if you make it yourself. Etsy removes listings that claim it for resold items.':'');
+  if(ex.tags){var tg=ex.tags.filter(Boolean);chk(14,tg.length>=13,tg.length+' of 13 tags used','Only '+tg.length+' of 13 tags. Every empty tag is a search you are not in.');
+    var one=tg.filter(function(x){return!/\s/.test(x)}).length;chk(6,one<=3,'Tags are phrases, not single words',one+' tags are one word. Phrases like "rice paper lamp" match what buyers type.')}
+  if(ex.desc!=null){var dl=String(ex.desc).replace(/\s+/g,' ').trim(),fl=dl.slice(0,160).toLowerCase(),nn=noun||'';
+    chk(8,dl.length>=160&&(!nn||fl.indexOf(nn.split(' ').pop())>=0),'Description opens with what it is',dl.length<160?'Description is too short. Write at least 2 sentences; Google shows the first 160 characters.':'The first sentence of the description does not say "'+nn+'". Google shows it in search.')}
+  if(L<25)pts-=20*max/100;if(tm)pts-=10*max/100;if(caps||emo)pts-=15*max/100;
+  return{s:Math.max(0,Math.min(100,Math.round(pts/max*100))),checks:c,noun:noun}
+}
+function col(s){return s>=80?'var(--pup)':s>=55?'var(--pgo)':'var(--pdn)'}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function badge(title,ex){var r=score(title,ex);return'<span class="olb" style="color:'+col(r.s)+'">listing '+r.s+'</span>'}
+function block(p){
+  var r=score(p.n,p.tags?{tags:p.tags,desc:p.desc}:null),bad=r.checks.filter(function(c){return!c.ok}),good=r.checks.filter(function(c){return c.ok&&c.w});
+  return '<div class="ol" data-ok="'+esc(p.k)+'">'+
+    '<div class="olh"><div><small>Listing score</small><div class="ols" style="color:'+col(r.s)+'">'+r.s+'<i>/100</i></div></div>'+
+    '<div class="olbar"><span style="width:'+r.s+'%;background:'+col(r.s)+'"></span></div>'+
+    '<p class="olv">'+(r.s>=80?'Strong listing. The AI can still polish the title, tags and opening lines.':r.s>=55?'Good start. <b>'+bad.length+' fixes</b> could bring more people to this listing.':'Buyers are not finding this one. <b>'+bad.length+' fixes</b> below.')+'</p></div>'+
+    '<ul class="olc">'+bad.map(function(c){return'<li class="x"><b>✕</b><span>'+esc(c.fix)+'</span></li>'}).join('')+good.map(function(c){return'<li><b>✓</b><span>'+esc(c.t)+'</span></li>'}).join('')+'</ul>'+
+    '<button class="olgo" data-ai="'+esc(p.k)+'">✦ Rewrite with AI</button>'+
+    '<div class="olr"></div></div>';
+}
+function result(p,a){
+  var r=score(a.title);
+  return '<div class="olt"><small>New title <span style="color:'+col(r.s)+'">· score '+r.s+'</span></small><p class="ola">'+esc(a.title)+'</p><p class="olo">Before: '+esc(p.n)+'</p><button class="olcp" data-cp="t">Copy title</button></div>'+
+    '<div class="olt"><small>13 tags <span>· each up to 20 characters</span></small><div class="oltg">'+a.tags.map(function(x){return'<span>'+esc(x)+'</span>'}).join('')+'</div><button class="olcp" data-cp="g">Copy all tags</button></div>'+
+    '<div class="olt"><small>Description, first lines <span>· Google shows these in search</span></small><p class="old">'+esc(a.desc)+'</p><button class="olcp" data-cp="d">Copy</button></div>'+
+    (a.why&&a.why.length?'<div class="olt"><small>Why</small><ul class="olw">'+a.why.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul></div>':'')+
+    '<a class="olet" href="https://www.etsy.com/your/shops/me/tools/listings" target="_blank" rel="noopener">Open my listings on Etsy ↗</a>';
+}
+function copy(s,b){var d=function(){var o=b.textContent;b.textContent='Copied ✓';setTimeout(function(){b.textContent=o},1400)};if(navigator.clipboard)navigator.clipboard.writeText(s).then(d,function(){});else{var x=document.createElement('textarea');x.value=s;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();d()}}
+var CACHE={};
+function wire(root,getP,ai){
+  root.addEventListener('click',function(e){
+    var g=e.target.closest('.ol .olgo'),cp=e.target.closest('.ol .olcp');
+    if(g){var p=getP(g.dataset.ai);if(!p)return;var box=g.nextElementSibling;
+      if(CACHE[p.k]){box.innerHTML=result(p,CACHE[p.k]);g.style.display='none';return}
+      g.disabled=true;g.textContent='✦ Reading your listing…';var steps=['✦ Checking what buyers search…','✦ Writing 13 tags…','✦ Writing the opening lines…'],k=0,iv=setInterval(function(){g.textContent=steps[k++%steps.length]},1100);
+      ai(p,function(a,err){clearInterval(iv);g.disabled=false;if(!a){g.textContent='✦ Try again';box.innerHTML='<p class="olo">'+esc(err||'The AI did not answer. Try again in a minute.')+'</p>';return}
+        CACHE[p.k]=a;g.style.display='none';box.innerHTML=result(p,a);box.classList.add('in')});
+    }
+    if(cp){var o=cp.closest('.ol'),a=CACHE[o.dataset.ok];if(!a)return;copy(cp.dataset.cp=='t'?a.title:cp.dataset.cp=='g'?a.tags.join(', '):a.desc,cp)}
+  });
+}
+/* ---- all listings: Etsy CSV (Shop Manager > Settings > Options > Download Data) ---- */
+function csv(text){var R=[],row=[],f='',q=false,i=0,c;text=String(text||'').replace(/^﻿/,'');
+  for(;i<text.length;i++){c=text[i];if(q){if(c=='"'){if(text[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&text[i+1]=='\n')i++;row.push(f);f='';if(row.length>1||row[0])R.push(row);row=[]}else f+=c}
+  if(f||row.length){row.push(f);R.push(row)}
+  if(!R.length)return[];var H=R[0].map(function(h){return h.trim().toUpperCase()}),ix=function(n){return H.indexOf(n)};
+  if(ix('TITLE')<0)throw new Error('This file has no TITLE column. Download "Currently for sale listings" from Etsy.');
+  return R.slice(1).map(function(r){var g=function(n){var k=ix(n);return k<0?'':String(r[k]||'').trim()};
+    return{n:g('TITLE'),desc:g('DESCRIPTION'),price:parseFloat(g('PRICE'))||0,qty:parseInt(g('QUANTITY'))||0,tags:g('TAGS')?g('TAGS').split(',').map(function(t){return t.trim()}).filter(Boolean):[],i:g('IMAGE1'),sku:g('SKU')}}).filter(function(l){return l.n})}
+function imgId(u){var m=String(u||'').match(/il_[^.]+\.(\d+)_/)||String(u||'').match(/\/il\/[^\/]+\/(\d+)\//);return m?m[1]:''}
+function words(t){var o={};String(t||'').toLowerCase().replace(/[^a-z ]/g,' ').split(/\s+/).forEach(function(w){if(w.length>2)o[w.replace(/s$/,'')]=1});return o}
+function sim(a,b){var A=words(a),B=words(b),n=0,u=0,k;for(k in A){u++;if(B[k])n++}for(k in B)if(!A[k])u++;return u?n/u:0}
+/* match listings to sold products P [{k,n,i,u,last,mg,...}] -> each listing gets .sold (product or null) */
+function match(L,P){var used={};L.forEach(function(l){var id=imgId(l.i),best=null,bs=0;
+  P.forEach(function(p){if(used[p.k])return;var sc=id&&id==imgId(p.i)?1:sim(l.n,p.n);if(sc>bs){bs=sc;best=p}});
+  if(best&&bs>=.55){l.sold=best;used[best.k]=1}else l.sold=null});return L}
+var DAY=864e5;
+function verdict(l,now){now=now||Date.now();var p=l.sold,sc=score(l.n,{tags:l.tags,desc:l.desc}).s,d=p&&p.last?Math.floor((now-p.last)/DAY):null;
+  if(p&&p.mg!=null&&p.mg<.15&&p.u>=2)return{c:'rm',t:'Loses money',w:'You keep only '+Math.round(p.mg*100)+'% of each sale. Raise the price or remove it.'};
+  if(p&&d<=60)return{c:'ok',t:'Selling',w:'Sold '+(d<1?'today':d+' days ago')+'.'};
+  if(p)return sc<80?{c:'fx',t:'Fix first',w:'No sale in '+d+' days, and the listing scores '+sc+'. Fix the title and tags, give it 30 days, then decide.'}
+                   :{c:'rm',t:'Consider removing',w:'No sale in '+d+' days even with a good listing ('+sc+'). It costs $0.20 every 4 months to renew.'};
+  return sc<80?{c:'fx',t:'Fix first',w:'Never sold, but buyers may simply not find it: the listing scores '+sc+'. Fix it, give it 30 days, then decide.'}
+              :{c:'rm',t:'Consider removing',w:'Never sold, even with a good listing ('+sc+'). It costs $0.20 every 4 months to renew and makes the shop look less focused.'};
+}
+window.ALopt={score:score,block:block,badge:badge,wire:wire,csv:csv,match:match,verdict:verdict};
+})();
+
+</script>
 <div id="pp" role="dialog" aria-label="Profit per product">
   <div class="grn"></div>
   <section class="scn" id="ppScn" data-bg="wall">
@@ -1637,7 +1787,9 @@ steps();
   <section class="rk" id="ppRk">
     <h2>Who made you <em>money</em></h2>
     <p class="pld" id="ppLd"></p>
+    <div class="alw" id="alW"></div>
     <div id="ppRows"></div>
+    <div id="alU"></div>
     <div class="end" id="ppEnd"></div>
     <p class="nt" id="ppNt"></p>
   </section>
@@ -1654,8 +1806,8 @@ var f$=function(v){return alM(v)},pc=function(x){return Math.round(x*100)+'%'};
 function full(u){return String(u||'').replace(/il_(\d+x\d+|\d+xN|fullxfull)\./,'il_fullxfull.')}
 function mid(u){return String(u||'').replace(/il_(\d+x\d+|\d+xN|fullxfull)\./,'il_794xN.')}
 function range(){var v=$('ppR').value,n=new Date();if(v=='m')return{a:new Date(n.getFullYear(),n.getMonth(),1).getTime(),t:'This month'};if(v=='all')return{a:0,t:'All time'};return{a:Date.now()-(+v)*864e5,t:'Last '+v+' days'}}
-function calc(){
-  var D=window.alData(),R=range(),st=$('ppS').value,P={},T={r:0,net:0,n:0,est:0,day:{}};
+function calc(lst){
+  var D=window.alData(),R=lst!=null?{a:0,t:'All time'}:range(),st=lst!=null?lst:$('ppS').value,P={},T={r:0,net:0,n:0,est:0,day:{}};
   D.ord.forEach(function(o){
     if(!o.t||o.t<R.a||(st&&o.store!==st))return;
     var its=o.items||[];if(!its.length)return;T.n++;if(o.est&&!o.cc)T.est++;
@@ -1731,6 +1883,7 @@ function opening(C){
 var CUR=null;
 function render(intro){
   var C=CUR=calc(),L=C.L,T=C.T;if(intro!==false){opening(C);bgDraw(C)}
+  lsFetch();lsCalc();lsBar();lsRows();
   $('ppLd').textContent=L.length?L.length+' products · ranked by what you actually kept':'';
   if(!L.length){$('ppRows').innerHTML='<div class="emp">No sales with product details in this range.</div>';$('ppEnd').innerHTML='';$('ppNt').textContent='';return}
   var last=L[L.length-1];
@@ -1744,10 +1897,10 @@ function render(intro){
     return '<div class="row'+cl+'" data-k="'+esc(p.k)+'" role="button" tabindex="0" aria-expanded="false">'+
       '<div class="no">'+(k<9?'0':'')+(k+1)+'</div>'+
       '<div class="im" style="'+(p.i?'background-image:url(&quot;'+esc(mid(p.i))+'&quot;)':'')+'"></div>'+
-      '<div class="nw"><div class="nm">'+esc(p.n)+tg+'</div><div class="mt"><i>'+p.u+'</i> sold · <i>'+pc(p.mg)+'</i> kept<span class="sn"> · '+esc(Object.keys(p.st).join(', '))+'</span></div></div>'+
+      '<div class="nw"><div class="nm">'+esc(p.n)+tg+'</div><div class="mt"><i>'+p.u+'</i> sold · <i>'+pc(p.mg)+'</i> kept<span class="sn"> · '+esc(Object.keys(p.st).join(', '))+'</span>'+ALopt.badge(p.n,lsEx(lsP(p)))+lsTag(p)+'</div></div>'+
       '<div class="ch" data-c="'+esc(p.k)+'"></div>'+
       '<div class="vl"><b>'+f$(p.net)+'</b><span style="color:'+mc+'">'+(p.mg>=.4?'▲ ':p.mg<.3?'▼ ':'')+pc(p.mg)+' margin</span></div>'+
-      '<div class="dt"><div class="tm"><div><small>Sales</small><b>'+f$(p.r)+'</b></div><div><small>Etsy</small><b style="color:var(--pdn)">'+f$(-p.fee)+'</b></div><div><small>Supplier</small><b style="color:var(--pdn)">'+f$(-p.sup)+'</b></div><div><small>You kept</small><b style="color:var(--pgo)">'+f$(p.net)+'</b></div></div><p class="sy">'+sy+'</p></div>'+
+      '<div class="dt"><div class="tm"><div><small>Sales</small><b>'+f$(p.r)+'</b></div><div><small>Etsy</small><b style="color:var(--pdn)">'+f$(-p.fee)+'</b></div><div><small>Supplier</small><b style="color:var(--pdn)">'+f$(-p.sup)+'</b></div><div><small>You kept</small><b style="color:var(--pgo)">'+f$(p.net)+'</b></div></div><p class="sy">'+sy+'</p>'+lsWhy(p)+ALopt.block(lsP(p))+'</div>'+
     '</div>'}).join('');
   $('ppEnd').innerHTML=esc(f$(T.net))+' kept. <em>'+(T.net>0?'Not bad.':'Next month.')+'</em>';
   $('ppNt').textContent=T.n+' orders'+(T.est?' · supplier cost estimated (35%) for '+T.est+' of them':'')+' · tap a product for the full breakdown';
@@ -1764,10 +1917,61 @@ b.onclick=open;$('ppX').onclick=close;
 [].forEach.call(document.querySelectorAll('.nav button'),function(e){if(e.id!=='ppNav')e.addEventListener('click',function(){if($('pp').classList.contains('on')){seq++;clearInterval(phT);$('pp').classList.remove('on');document.body.style.overflow=''}},true)});
 $('ppS').onchange=$('ppR').onchange=function(){render()};
 $('ppDn').onclick=function(){$('ppRk').scrollIntoView({behavior:RM?'auto':'smooth'})};
-$('ppRows').addEventListener('click',function(e){var r=e.target.closest('.row');if(!r)return;r.classList.toggle('op');r.setAttribute('aria-expanded',r.classList.contains('op'))});
-$('ppRows').addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){var r=e.target.closest('.row');if(r){e.preventDefault();r.click()}}});
+$('ppRows').addEventListener('click',function(e){if(e.target.closest('.ol,a'))return;var r=e.target.closest('.row');if(!r)return;r.classList.toggle('op');r.setAttribute('aria-expanded',r.classList.contains('op'))});
+$('ppRows').addEventListener('keydown',function(e){if(e.target.closest&&e.target.closest('.ol'))return;if(e.key==='Enter'||e.key===' '){var r=e.target.closest('.row');if(r){e.preventDefault();r.click()}}});
 document.addEventListener('keydown',function(e){if(e.key=='Escape'&&$('pp').classList.contains('on'))close()});
 window.alProfitRefresh=function(){if($('pp').classList.contains('on'))render(false)};
+/* ---- Listing optimizer: all listings from the Etsy CSV + AI rewrite ---- */
+var BT=window.AL_BOOT||{},LV=!!(BT.key&&window.google&&google.script&&google.script.run),FULL=!LV||BT.role!='view';
+var LS={},LSU=[],LSM={},AIOK=false,VC={rm:'var(--pred)',fx:'var(--pgo)',ok:'var(--pup)'};
+function lsStores(){var s=$('ppS').value;return s?[s]:Object.keys(LS)}
+function lsCalc(){LSU=[];LSM={};var ss=lsStores(),k=0;
+  ss.forEach(function(st){var e=LS[st];if(!e||!e.rows)return;
+    var P=calc(st).L,L=e.rows.map(function(l){var c={};for(var x in l)c[x]=l[x];c.st=st;return c});
+    ALopt.match(L,P);L.forEach(function(l){l.v=ALopt.verdict(l);if(l.sold){LSM[l.sold.k]=l}else{l.k='ls'+(k++);LSU.push(l)}})});
+  LSU.sort(function(a,b){return(a.v.c=='rm'?0:1)-(b.v.c=='rm'?0:1)})}
+function lsP(p){var l=LSM[p.k];if(!l)return p;var c={};for(var x in p)c[x]=p[x];c.tags=l.tags;c.desc=l.desc;c.price=l.price;c.v=l.v;return c}
+function lsEx(p){return p.tags?{tags:p.tags,desc:p.desc}:null}
+function lsTag(p){var l=LSM[p.k];return l&&l.v.c!='ok'?'<span class="tg" style="color:'+VC[l.v.c]+'">'+esc(l.v.t)+'</span>':''}
+function lsWhy(p){var l=LSM[p.k];return l&&l.v.c!='ok'?'<p class="sy">'+esc(l.v.w)+'</p>':''}
+function lsHas(){return lsStores().some(function(s){return LS[s]&&LS[s].rows&&LS[s].rows.length})}
+function lsBar(){var w=$('alW');if(!w)return;
+  var cur=$('ppS').value,opts=(window.AL_STORES||Object.keys(LS)).map(function(s){return'<option'+(s==cur?' selected':'')+'>'+esc(s)+'</option>'}).join('');
+  var up=FULL?'<div class="alup"><select id="alSt" aria-label="Store of this file">'+opts+'</select><label class="olgo alf">'+(lsHas()?'Update listings file':'Add all my listings')+'<input type="file" accept=".csv,text/csv" id="alFile" hidden></label></div>':'';
+  var how='<details><summary>How to get the file (1 minute)</summary><ol><li>On Etsy open <b>Shop Manager → Settings → Options</b>.</li><li>Open the <b>Download Data</b> tab.</li><li>Under <b>Currently for sale listings</b> press <b>Download CSV</b>.</li><li>Pick the store here and drop that file. Do it for each store, and again when you add listings.</li></ol></details>';
+  if(!lsHas()){w.innerHTML='<div class="alb"><div><b>You see only what sold.</b> Add all your listings to find the ones that never sell, and decide what to remove.</div>'+how+up+'</div>'}
+  else{var n=0;lsStores().forEach(function(s){if(LS[s]&&LS[s].rows)n+=LS[s].rows.length});
+    var at=lsStores().map(function(s){return LS[s]&&LS[s].at}).filter(Boolean).sort()[0];
+    w.innerHTML='<div class="alb on"><div class="als"><div><small>In your shop</small><b>'+n+'</b></div><div><small>Selling</small><b style="color:var(--pup)">'+(n-LSU.length)+'</b></div><div><small>Not selling</small><b style="color:var(--pred)">'+LSU.length+'</b></div></div>'+
+      '<button class="olcp" id="alGo">See the ones not selling ↓</button><div class="alsm">Listings file from '+(at?new Date(at).toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'—')+'</div>'+how+up+'</div>'}
+  var f=$('alFile');if(f)f.onchange=function(e){var x=e.target.files[0];if(!x)return;var r=new FileReader();r.onload=function(){lsLoad(r.result,$('alSt').value)};r.readAsText(x)};
+  var g=$('alGo');if(g)g.onclick=function(){$('alU').scrollIntoView({behavior:RM?'auto':'smooth'})}}
+function lsMsg(t,bad){var w=$('alW');if(w)w.insertAdjacentHTML('beforeend','<p class="alms" style="color:'+(bad?'var(--pdn)':'var(--pmu)')+'">'+esc(t)+'</p>')}
+function lsLoad(text,st){var rows;try{rows=ALopt.csv(text)}catch(e){lsMsg(e.message,1);return}
+  if(!rows.length){lsMsg('No listings in this file.',1);return}
+  LS[st]={at:Date.now(),rows:rows};render(false);lsMsg(LV?'Saving '+rows.length+' listings…':'Demo: shown here only, not saved.');
+  if(LV)google.script.run.withSuccessHandler(function(d){if(d&&d.stores){LS=d.stores;AIOK=d.ai}render(false);lsMsg(rows.length+' listings saved for '+st+'.')}).withFailureHandler(function(e){lsMsg('Not saved: '+(e&&e.message||e),1)}).saveListings(BT.key,st,rows)}
+function lsFetch(){if(!LV||lsFetch.d)return;lsFetch.d=1;google.script.run.withSuccessHandler(function(d){if(d&&d.stores){LS=d.stores;AIOK=d.ai;if($('pp').classList.contains('on'))render(false)}}).withFailureHandler(function(){lsFetch.d=0}).getListings(BT.key)}
+function lsRows(){var u=$('alU');if(!u)return;if(!LSU.length){u.innerHTML=lsHas()?'<h2 class="alh">Not <em>selling</em></h2><p class="pld">Every listing in this file sold in the last 60 days.</p>':'';return}
+  var rm=LSU.filter(function(l){return l.v.c=='rm'}).length,fx=LSU.length-rm;
+  u.innerHTML='<h2 class="alh">Not <em>selling</em></h2><p class="pld">'+LSU.length+' listings with no sale lately · <b style="color:var(--pred)">'+rm+' to consider removing</b> · <b style="color:var(--pgo)">'+fx+' to fix first</b></p>'+
+  LSU.map(function(l){return '<div class="row u" data-k="'+esc(l.k)+'" role="button" tabindex="0" aria-expanded="false"><div class="no">—</div><div class="im" style="'+(l.i?'background-image:url(&quot;'+esc(mid(l.i))+'&quot;)':'')+'"></div>'+
+   '<div class="nw"><div class="nm">'+esc(l.n)+'</div><div class="mt">'+(l.sold?'<i>'+l.sold.u+'</i> sold before':'<i>0</i> sold')+' · '+(l.price?esc(f$(l.price)):'')+ALopt.badge(l.n,lsEx(l))+(lsStores().length>1?'<span class="sn"> · '+esc(l.st)+'</span>':'')+'</div></div><div class="ch"></div>'+
+   '<div class="vl"><b class="vd" style="color:'+VC[l.v.c]+'">'+esc(l.v.t)+'</b><span>'+(l.v.c=='rm'?'tap to see why':'tap to fix it')+'</span></div>'+
+   '<div class="dt"><p class="sy" style="margin-top:0">'+esc(l.v.w)+'</p>'+ALopt.block(l)+(l.v.c=='rm'?'<a class="olet" href="https://www.etsy.com/your/shops/me/tools/listings" target="_blank" rel="noopener">Deactivate on Etsy ↗</a>':'')+'</div></div>'}).join('')}
+function lsGet(k){if(/^ls/.test(k))return LSU.filter(function(l){return l.k===k})[0];var p=CUR&&CUR.L.filter(function(x){return x.k===k})[0];return p?lsP(p):null}
+function lsAI(p,cb){
+  if(!LV){cb(null,'The AI works in the live dashboard.');return}
+  if(!FULL){cb(null,'Only the full-control login can use the AI.');return}
+  google.script.run.withSuccessHandler(function(a){if(a&&a.needKey){cb(null,'One time: paste your free Gemini key.');keyBox(p)}else cb(a)})
+   .withFailureHandler(function(e){cb(null,e&&e.message||String(e))}).optimizeListing(BT.key,{n:p.n,tags:p.tags||[],desc:p.desc||'',price:p.price||0})}
+function keyBox(p){var box=document.querySelector('#pp .ol[data-ok="'+p.k+'"] .olr');if(!box)return;
+  box.insertAdjacentHTML('beforeend','<div class="olk"><p>Paste your free Gemini key once. To make one (free, 1 minute): <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> → Create API key → Copy.</p><input type="password" placeholder="AIza…" autocomplete="off" spellcheck="false"><button class="olcp">Save key</button></div>');
+  var k=box.querySelector('.olk'),i=k.querySelector('input'),b=k.querySelector('button');
+  b.onclick=function(e){e.stopPropagation();b.textContent='Checking…';google.script.run.withSuccessHandler(function(){AIOK=true;k.innerHTML='<p style="color:var(--pup)">Key saved. Press the button again.</p>'}).withFailureHandler(function(er){b.textContent='Save key';k.insertAdjacentHTML('beforeend','<p style="color:var(--pdn)">'+esc(er&&er.message||er)+'</p>')}).setGeminiKey(BT.key,i.value)}}
+ALopt.wire($('ppRk'),lsGet,lsAI);
+$('ppRk').addEventListener('click',function(e){if(e.target.closest('.ol,.alb,a'))return;var r=e.target.closest('#alU .row');if(!r)return;r.classList.toggle('op');r.setAttribute('aria-expanded',r.classList.contains('op'))});
+$('ppRk').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('#alU .row')){e.preventDefault();e.target.click()}});
 })();
 </script>
 
