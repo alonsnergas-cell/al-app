@@ -589,7 +589,7 @@ body.mv .mid.bx{animation:bxO var(--bxd,2.4s) step-end forwards}
     <div class="big" id="main"></div>
     <div class="cards">
       <div class="card"><span class="lbl">Orders</span><b id="kOrd"></b></div>
-      <div class="card"><span class="lbl">My share</span><b id="kShare"></b></div>
+      <div class="card" id="kShareC"><span class="lbl">My share</span><b id="kShare"></b></div>
       <div class="card wide"><span class="lbl">Payouts</span><b id="kPay"></b><small id="kPaySub"></small></div>
       <div class="card wide goal" id="goalC"><div class="row"><span class="lbl" id="gL">Monthly goal</span><span class="gp" id="gP"></span></div><div class="bar"><i id="gB"></i></div><small id="gT"></small><small class="gc" id="gC"></small></div>
       <div class="card wide chart">
@@ -635,7 +635,7 @@ body.mv .mid.bx{animation:bxO var(--bxd,2.4s) step-end forwards}
     <div class="pf-c w"><div class="pf-k">01 · Unit economics</div><h3>Where every $100 goes</h3><p class="sub" id="dlSub"></p><div class="dl-bar" id="dlBar"></div><div class="dl-l" id="dlL"></div></div>
     <div class="pf-c"><div class="pf-k">02 · Cash flow</div><h3>Payouts</h3><p class="sub">From your Etsy deposit emails, plus what is still on the way.</p><div id="poB"></div></div>
     <div class="pf-c"><div class="pf-k">03 · Momentum</div><h3>Streak and records</h3><p class="sub">Days in a row with at least one sale, and your personal bests.</p><div id="moB"></div></div>
-    <div class="pf-c"><div class="pf-k">04 · Comparison</div><h3>Store against store</h3><p class="sub">This month, head to head.</p><div class="vs-sel"><select id="vsA" aria-label="First store"></select><span>VS</span><select id="vsB" aria-label="Second store"></select></div><div class="vs-t" id="vsT"></div></div>
+    <div class="pf-c" id="vsC"><div class="pf-k">04 · Comparison</div><h3>Store against store</h3><p class="sub">This month, head to head.</p><div class="vs-sel"><select id="vsA" aria-label="First store"></select><span>VS</span><select id="vsB" aria-label="Second store"></select></div><div class="vs-t" id="vsT"></div></div>
     <div class="pf-c"><div class="pf-k">05 · Attention</div><h3>Quiet products</h3><p class="sub">Products that sold steadily but had no sale for 14 days or more.</p><div class="qp" id="qpB"></div></div>
     <div class="pf-c"><div class="pf-k">06 · Forecast</div><h3>Where this month will land</h3><p class="sub" id="fcSub">Net profit, from your pace this month and the last 4 weeks.</p><div id="fcB"></div></div>
     <div class="pf-c"><div class="pf-k">07 · Loyalty</div><h3>Repeat customers</h3><p class="sub">Buyers who ordered more than once, matched by the name and city on the shipping address.</p><div id="rcB"></div></div>
@@ -713,7 +713,9 @@ body.mv .mid canvas.zm{animation:zm .42s ease-in}
 (function(){
 var $=function(i){return document.getElementById(i)};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-var STORES=(window.AL_BOOT&&AL_BOOT.stores&&AL_BOOT.stores.length)?AL_BOOT.stores.slice():['Lantern Studio','Clay & Kiln','Paper Moon'];window.AL_STORES=STORES;
+var STORES=(window.AL_BOOT&&AL_BOOT.stores&&AL_BOOT.stores.length)?AL_BOOT.stores.slice():['Lantern Studio','Clay & Kiln','Paper Moon'];
+// one store: no store picker or store-vs-store; solo seller: no partner split
+var ONE=STORES.length<=1,ALLS=ONE?(STORES[0]||'My store'):'All stores',SOLO=!!(window.AL_BOOT&&AL_BOOT.web&&!(AL_BOOT.partners>1));window.AL_STORES=STORES;
 var CITIES=[['New York','US',40.7,-74],['Los Angeles','US',34,-118.2],['Austin','US',30.3,-97.7],['Chicago','US',41.9,-87.6],['Seattle','US',47.6,-122.3],['Toronto','CA',43.7,-79.4],['London','UK',51.5,-.1],['Manchester','UK',53.5,-2.2],['Berlin','DE',52.5,13.4],['Paris','FR',48.9,2.35],['Amsterdam','NL',52.4,4.9],['Stockholm','SE',59.3,18.1],['Dublin','IE',53.3,-6.3],['Sydney','AU',-33.9,151.2],['Melbourne','AU',-37.8,145],['Tel Aviv','IL',32.1,34.8]];
 var seed=7;function r(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 var PRODS=['Wabi Sabi Ceramic Jar with Wood Lid','Japandi Silk Pendant Light','Rice Paper Globe Pendant Lamp','Stained Glass Flower Table Lamp','Minimalist Tea Canister','Handmade Ceramic Bud Vase','Linen Fabric Chandelier'];
@@ -725,9 +727,9 @@ ORD.sort(function(a,b){return b.t-a.t});
 var DEMO_DEP=[];(function(){for(var d=33;d>=3;d-=3+(r()*2|0)){var t=NOW-d*864e5,a=0;ORD.forEach(function(o){if(o.t<t&&o.t>=t-3*864e5)a+=o.pay});if(a)DEMO_DEP.push({t:t,a:Math.round(a*365)/100,c:'₪',store:'Unknown'})}})();
 ORD.forEach(function(o){var dd=(NOW-o.t)/864e5;o.est=dd<2;if(o.est)return;o.trk=dd<3&&r()<.7?'':'YT'+(2400000000000000+(r()*9e14|0));o.st=o.ref?'Refunded':dd>14&&r()<.93?'Delivered':o.trk?'Shipped':'Paid';o.del=o.st=='Delivered';o.rf=!!o.ref});
 var BOOT=window.AL_BOOT,LIVE=!!BOOT,LASTSYNC='';
-if(LIVE){ORD=[];$('mode').textContent='connecting...';$('note').textContent='Live data from Gmail and your profit sheets. Orders not in your sheets yet use estimated fees and costs.';if(BOOT.role=='view')document.body.classList.add('view')}
+if(LIVE){ORD=[];$('mode').textContent='connecting...';$('note').textContent=BOOT.web?'Live data from your Gmail. Product costs are estimated until you set them in Profit.':'Live data from Gmail and your profit sheets. Orders not in your sheets yet use estimated fees and costs.';if(BOOT.role=='view')document.body.classList.add('view')}
 function esc(v){return String(v).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
-var sel=$('store');sel.innerHTML='<option value="">All stores</option>'+STORES.map(function(s){return'<option>'+s+'</option>'}).join('');
+var sel=$('store');sel.innerHTML='<option value="">'+ALLS+'</option>'+(ONE?'':STORES.map(function(s){return'<option>'+s+'</option>'}).join(''));if(ONE)sel.style.display='none';
 function money(n){return alM(n)}
 function ago(t){var s=(Date.now()-t)/1000;if(s<60)return'just now';var m=s/60;if(m<60)return(m|0)+' min ago';var h=m/60;if(h<24)return(h|0)+' h ago';return(h/24|0)+' d ago'}
 function range(){var n=Date.now(),d=new Date();d.setHours(0,0,0,0);var m=d.getTime(),v=$('range').value;
@@ -747,7 +749,7 @@ function update(){
   cur=base.filter(function(o){return o.t>=rg[0]&&o.t<=rg[1]});
   var S={n:cur.length,g:0,pay:0,fee:0,ref:0,cost:0};cur.forEach(function(o){S.g+=o.g;S.pay+=o.pay;S.fee+=o.fee;S.ref+=o.ref;S.cost+=o.cost});
   var prof=S.pay-S.cost,vals={profit:prof,gross:S.g,payout:S.pay,share:prof/2,orders:S.n};
-  $('mname').textContent=MET[m][0]+', '+(st||'All stores')+' '+RL[rv];
+  $('mname').textContent=MET[m][0]+', '+(st||ALLS)+' '+RL[rv];
   $('main').innerHTML=m=='orders'?vals.orders.toLocaleString('en-US'):'<small>'+AL_CUR.s+'</small>'+Math.round(vals[m]*AL_CUR.r).toLocaleString('en-US');
   $('kOrd').textContent=S.n.toLocaleString('en-US');$('kShare').textContent=money(prof/2);$('kPay').textContent=money(S.pay);
   ['main','kOrd','kShare','kPay'].forEach(function(id){countUp($(id),ROLL0)});
@@ -797,7 +799,7 @@ function update(){
   $('ticks').innerHTML=tk.map(function(s){return'<span>'+s+'</span>'}).join('');
   $('sum').innerHTML='<b>'+h12+'</b> orders in the last 12 hours<br>Gmail: <i>'+(LIVE?(LASTSYNC?'checked '+new Date(LASTSYNC).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'}):'connected'):'connected (demo)')+'</i>';
   $('feed').innerHTML=base.slice(0,all?40:14).map(function(o){var i=ORD.indexOf(o);
-    var f=(o.items||[]).filter(function(x){return x.i})[0];return'<div class="ord" data-i="'+i+'">'+(f?th(f.i,f.n):'<span class="e">E</span>')+'<span class="tag">'+esc(o.store)+'</span><span class="t">'+ago(o.t)+'</span><b>$'+o.g.toFixed(2)+'</b></div>'}).join('');
+    var f=(o.items||[]).filter(function(x){return x.i})[0];return'<div class="ord" data-i="'+i+'">'+(f?th(f.i,f.n):'<span class="e">E</span>')+'<span class="tag">'+esc(ONE?(((o.items||[])[0]||{}).n||o.store):o.store)+'</span><span class="t">'+ago(o.t)+'</span><b>$'+o.g.toFixed(2)+'</b></div>'}).join('');
 }
 // ---- Modal
 function big(u){return String(u||'').replace(/il_\d+x\d+\./,'il_300x300.')}
@@ -1047,7 +1049,7 @@ var GO=false,HMOFF=0,WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 function itip(e,h){var t=$('itip');if(!h){t.style.display='none';return}t.innerHTML=h;t.style.display='block';var w=t.offsetWidth,hh=t.offsetHeight;t.style.left=Math.max(6,Math.min(innerWidth-w-6,e.clientX-w/2))+'px';t.style.top=Math.max(6,e.clientY-hh-14)+'px'}
 function hr12(h){return(h%12||12)+(h<12?' AM':' PM')}
 function renderIns(){if(!$('ins').classList.contains('on'))return;var st=sel.value,list=cur,n=list.length,rev=list.reduce(function(a,o){return a+o.g},0),pr=list.reduce(function(a,o){return a+o.pay-o.cost},0);
-  $('iSub').textContent=(st||'All stores')+' · '+RL[$('range').value];
+  $('iSub').textContent=(st||ALLS)+' · '+RL[$('range').value];
   var H=[],HR=[],W=[],WN=[];for(var i=0;i<24;i++){H.push(0);HR.push(0)}for(i=0;i<7;i++){W.push(0);WN.push(0)}
   list.forEach(function(o){var d=new Date(o.t);H[d.getHours()]++;HR[d.getHours()]+=o.g;W[d.getDay()]+=o.g;WN[d.getDay()]++});
   var pk=H.indexOf(Math.max.apply(null,H)),bw=W.indexOf(Math.max.apply(null,W));
@@ -1091,7 +1093,7 @@ function itemVal(x,o){var n=(o.items||[]).length||1,sv=x.p?x.p*(x.q||1):o.g/n;if
 var INB=[],QP=[],DEP=LIVE?[]:DEMO_DEP,FX=LIVE?null:{cur:'₪',rate:3.65};
 function cMoney(v,c){c=c||'$';if(c=='$')return alM(v);return c+' '+Math.round(v).toLocaleString('en-US')}
 function renderPerf(go){if(!$('perf').classList.contains('on'))return;var st=sel.value,list=cur;
-  $('pfSub').textContent=(st||'All stores')+' · '+RL[$('range').value];
+  $('pfSub').textContent=(st||ALLS)+' · '+RL[$('range').value];
   // 01 dollar
   var G=0,F=0,C=0,R=0,P=0;list.forEach(function(o){G+=o.g;F+=o.fee;C+=o.cost;R+=o.ref;P+=o.pay-o.cost});
   var k=G>0?100/G:0,parts=[['Etsy fees and tax',F*k,'#c96a3d',money(F)],['Supplier',C*k,'#5b7fd6',money(C)],['Refunds',R*k,'#9b74e6',money(R)],['You keep',Math.max(0,P*k),'#f2d98a',money(P)]];
@@ -1163,7 +1165,7 @@ function renderVs(){var a=$('vsA').value,b=$('vsB').value,m0=new Date();m0.setDa
   function st(s){var L=ORD.filter(function(o){return o.store==s&&o.t>=m0.getTime()}),g=0,p=0;L.forEach(function(o){g+=o.g;p+=o.pay-o.cost});return{Sales:g,Profit:p,Orders:L.length,'Avg. basket':L.length?g/L.length:0,Margin:g?p/g*100:0}}
   var A=st(a),B=st(b);$('vsT').innerHTML=Object.keys(A).map(function(k){var va=A[k],vb=B[k],mx=Math.max(Math.abs(va),Math.abs(vb),1e-9),f=function(v){return k=='Orders'?v:k=='Margin'?Math.round(v)+'%':money(v)};
     return'<div class="rw"><div class="l"><div class="x"><span class="'+(va>vb?'win':'')+'">'+f(va)+'</span><span class="tb'+(va>vb?' win':'')+'"><i style="width:'+(Math.max(0,va)/mx*100).toFixed(1)+'%"></i></span></div></div><div class="m">'+k+'</div><div><div class="x"><span class="tb'+(vb>va?' win':'')+'"><i style="width:'+(Math.max(0,vb)/mx*100).toFixed(1)+'%"></i></span><span class="'+(vb>va?'win':'')+'">'+f(vb)+'</span></div></div></div>'}).join('')}
-(function(){var o=STORES.map(function(s){return'<option>'+s+'</option>'}).join('');$('vsA').innerHTML=o;$('vsB').innerHTML=o;$('vsA').value=STORES[0];$('vsB').value=STORES[1]||STORES[0];$('vsA').onchange=$('vsB').onchange=renderVs})();
+(function(){var o=STORES.map(function(s){return'<option>'+s+'</option>'}).join('');$('vsA').innerHTML=o;$('vsB').innerHTML=o;$('vsA').value=STORES[0];$('vsB').value=STORES[1]||STORES[0];$('vsA').onchange=$('vsB').onchange=renderVs;if(ONE)$('vsC').style.display='none';if(SOLO){$('kShareC').style.display='none';var so=document.querySelector('#metric option[value=share]');if(so)so.remove()}})();
 $('perfB').onclick=function(){var P=$('perf');P.classList.add('on');P.classList.remove('go');void P.offsetWidth;P.classList.add('go');P.scrollTop=0;document.body.style.overflow='hidden';renderPerf(true);clearTimeout(P._t);P._t=setTimeout(function(){P.classList.remove('go')},1500)};
 $('pfX').onclick=function(){$('perf').classList.remove('on');document.body.style.overflow='';itip({})};
 document.addEventListener('keydown',function(e){if(e.key=='Escape'&&$('perf').classList.contains('on'))$('pfX').onclick()});
@@ -1206,7 +1208,7 @@ function tick(){$('clk').textContent=new Date().toLocaleTimeString('en-GB')}tick
  function draw(){build();var L=IT.filter(function(x){return!F||x.c==F}),g={u:'Urgent',r:'Reply soon',i:'For your info'},h='';
   ['u','r','i'].forEach(function(k){var a=L.filter(function(x){return x.l==k});if(!a.length)return;h+='<div class="igh">'+g[k]+' · '+a.length+'</div>'+a.map(function(x){var n=IT.indexOf(x),dn=isDone(x),ac=x.ship?x.ship.slice(0,12).map(function(o){return o.trk?'<a class="pr" href="'+trkUrl(o.trk)+'" target="_blank" rel="noopener">Track #'+esc(String(o.id).slice(-4))+'</a>':''}).join(''):(x.u?'<a class="pr" href="'+esc(x.u)+'" target="_blank" rel="noopener">'+x.a+'</a>':x.a&&!LIVE?'<button class="pr">'+x.a+'</button>':'')+(x.g?'<a href="'+esc(x.g)+'" target="_blank" rel="noopener">Open email</a>':'');
    return'<div class="iit '+x.l+(dn?' dn':'')+'" data-n="'+n+'"><span class="br"></span><span class="ic">'+x.ic+'</span><div><div class="t">'+x.t+'</div><div class="p">'+x.p+'</div><div class="m"><span>'+esc(x.s)+'</span></div></div><div class="w">'+x.w+'</div><div class="ac">'+ac+(x.ship?'':'<button data-d="'+n+'">'+(dn?'Mark as new':'Mark as done')+'</button>')+'</div></div>'}).join('')});
-  $('ils').innerHTML=h;var c=function(k){return IT.filter(function(x){return x.l==k&&!isDone(x)}).length};$('iu').textContent=c('u');$('ir').textContent=c('r');$('ii').textContent=c('i');$('inbN').textContent=(c('u')+c('r'))||'';$('inbS').textContent=(sel.value||'All stores')+(LIVE?'':' · demo messages');if(!h)$('ils').innerHTML='<div class="empty">Nothing here. You are all caught up.</div>'}
+  $('ils').innerHTML=h;var c=function(k){return IT.filter(function(x){return x.l==k&&!isDone(x)}).length};$('iu').textContent=c('u');$('ir').textContent=c('r');$('ii').textContent=c('i');$('inbN').textContent=(c('u')+c('r'))||'';$('inbS').textContent=(sel.value||ALLS)+(LIVE?'':' · demo messages');if(!h)$('ils').innerHTML='<div class="empty">Nothing here. You are all caught up.</div>'}
  window.alInbox=draw;
  $('ils').onclick=function(e){var d=e.target.closest('[data-d]');if(d){var x=IT[+d.dataset.d],v=!isDone(x);DN[x.k]=v;try{store('al_inb_done',JSON.stringify(DN))}catch(_){}if(LIVE&&x.id&&canEdit())google.script.run.withFailureHandler(function(){}).markInbox(BOOT.key,x.id,v);if(LIVE&&x.id){INB.forEach(function(m){if(m.id==x.id)m.d=v})}draw();return}if(e.target.closest('.ac'))return;var it=e.target.closest('.iit');if(it)it.classList.toggle('op')};
  $('ift').onclick=function(e){var b=e.target.closest('button');if(!b)return;F=b.dataset.f;[].forEach.call(this.children,function(x){x.classList.toggle('on',x==b)});draw()};
@@ -1413,7 +1415,7 @@ function cuts(b,sc,rel){
     if(cc[j])txtShot(cname(cc[j]).toUpperCase(),'SHIPPED');if(cc[j+1])later(function(){txtShot(cname(cc[j+1]).toUpperCase(),'SHIPPED')})}}
 function openLine(){var mo=new Date(S.start+15*864e5).toLocaleDateString('en-US',{month:'long'}).toLowerCase(),days=Math.max(1,(S.now-S.start)/864e5),wk=Math.min(7,days),n1=S.L.filter(function(o){return o.t<S.start+wk*864e5}).length,avg=S.L.length/days*wk;
   if(!S.L.length)return mo+' was waiting for its first sale...';if(n1>=avg*1.2)return mo+' started fast...';if(n1<=avg*.8)return mo+' started quiet...';return mo+' started steady...'}
-function storeLine(){var st={};S.L.forEach(function(o){if(o.store)st[o.store]=1});var n=Object.keys(st).length||1;return n+(n==1?' store':' stores')+'. 2 partners. 1 globe.'}
+function storeLine(){var st={};S.L.forEach(function(o){if(o.store)st[o.store]=1});var n=Object.keys(st).length||1;return n+(n==1?' store':' stores')+(SOLO?'. ':'. 2 partners. ')+'1 globe.'}
 function onBeat(b,sc){var down=b%4==0,rel=b-SB;PK=down?.1:.04;cuts(b,sc,rel);
   if(sc=='intro'){if(rel==0)sub(openLine());if(rel==4)sub(storeLine());if(rel==7)sub('');PK=rel%2?.02:.05}
   else kinBeat(rel);
@@ -2380,12 +2382,13 @@ var mid=document.querySelector('.hq .mid');if(RM||!mid||/[?&]nointro/.test(locat
 var EZ='cubic-bezier(.7,0,.2,1)',EO='cubic-bezier(.2,.8,.2,1)';
 document.body.classList.add('itr');
 var ov=document.createElement('div');ov.id='itr';
-ov.innerHTML='<div class="ch t1">Your stores never sleep.</div>'+
- '<div class="ch st"><div><small>Net profit</small><b data-s="#main"></b></div><div><small>Orders</small><b data-s="#kOrd"></b></div><div><small>My share</small><b data-s="#kShare"></b></div><div><small>Payouts</small><b data-s="#kPay"></b></div></div>'+
+var ONE1=!!(window.AL_BOOT&&AL_BOOT.stores&&AL_BOOT.stores.length==1),SOLO1=!!(window.AL_BOOT&&AL_BOOT.web&&!(AL_BOOT.partners>1));
+ov.innerHTML='<div class="ch t1">'+(ONE1?'Your store never sleeps.':'Your stores never sleep.')+'</div>'+
+ '<div class="ch st"><div><small>Net profit</small><b data-s="#main"></b></div><div><small>Orders</small><b data-s="#kOrd"></b></div>'+(SOLO1?'':'<div><small>My share</small><b data-s="#kShare"></b></div>')+'<div><small>Payouts</small><b data-s="#kPay"></b></div></div>'+
  '<div class="ch t2">Sold worldwide.</div>'+
  '<div class="ch t3">'+((window.AL_BOOT&&AL_BOOT.stores&&AL_BOOT.stores.length)?AL_BOOT.stores:['Lantern Studio','Clay & Kiln','Paper Moon']).slice(0,4).map(function(x){return'<span>'+String(x).replace(/[<&]/g,'')+'</span>'}).join('')+'</div>'+
  '<div class="ch t4">Welcome back, <i>'+((window.AL_BOOT&&AL_BOOT.name)||'A&amp;L')+'</i></div>'+
- '<div class="wt">Syncing your stores…</div><button class="skp">Skip</button><div class="bar"></div>';
+ '<div class="wt">'+(ONE1?'Syncing your store…':'Syncing your stores…')+'</div><button class="skp">Skip</button><div class="bar"></div>';
 document.body.appendChild(ov);
 var q=function(s){return ov.querySelector(s)};
 // globe = the hero object: centred, starts close and slowly pulls back

@@ -5,6 +5,7 @@ import { currentUserId } from '@/lib/session';
 import { db } from '@/lib/db';
 import { storesOf } from '@/lib/data';
 import { env } from '@/lib/env';
+import { musicAccess } from '@/lib/music';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,10 +18,11 @@ let page: string | null = null;
 export async function GET() {
   const uid = await currentUserId();
   if (!uid) return NextResponse.redirect(`${env.appUrl}/`);
-  const [user, accs, stores] = await Promise.all([
+  const [user, accs, stores, owner] = await Promise.all([
     db().from('users').select('name,email').eq('id', uid).maybeSingle(),
     db().from('gmail_accounts').select('import_done,last_error').eq('user_id', uid),
     storesOf(uid),
+    musicAccess(uid),
   ]);
   if (!user.data) return NextResponse.redirect(`${env.appUrl}/`);
   if (!accs.data?.length) return NextResponse.redirect(`${env.appUrl}/settings`);
@@ -29,6 +31,8 @@ export async function GET() {
   const first = (user.data.name || user.data.email).split(/[\s@]/)[0];
   const boot = {
     key: 'session', role: 'full', web: true, stores,
+    // the site owner runs the shops with a partner ("My share" = half); other sellers see their whole profit
+    partners: owner.allowed ? 2 : 1,
     name: first.replace(/[<>&"']/g, ''),
     importing: accs.data.some((a) => !a.import_done),
     reconnect: accs.data.some((a) => a.last_error === 'reconnect'),
