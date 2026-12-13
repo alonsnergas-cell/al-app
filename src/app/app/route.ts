@@ -68,6 +68,8 @@ html.al-standalone body::before{content:"";position:fixed;left:0;right:0;top:0;h
 html.al-standalone,html.al-standalone body{overscroll-behavior-y:none}
 .cards:has(#kShareC[style*="none"]){grid-template-columns:repeat(2,minmax(0,1fr))}
 body.itr #alGear{display:none}
+/* phones and tablets: the dashboard column is the screen's width; long lines (goal, Pace legend) were pushing it wider */
+@media (max-width:1000px){.hq{grid-template-columns:minmax(0,1fr)}.hq>*{min-width:0;max-width:100%}#gC{white-space:normal}}
 /* the closed Inbox drawer waited just off the right edge; on iPhone that made the page wider than the screen */
 #inb:not(.on){transform:none!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
 #inb.on{opacity:1;visibility:visible;animation:alInbIn .45s cubic-bezier(.2,.8,.2,1)}
