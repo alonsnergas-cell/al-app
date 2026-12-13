@@ -6,6 +6,7 @@ import { db } from '@/lib/db';
 import { storesOf } from '@/lib/data';
 import { env } from '@/lib/env';
 import { musicAccess } from '@/lib/music';
+import { hasAccess } from '@/lib/billing';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,7 @@ let page: string | null = null;
 export async function GET() {
   const uid = await currentUserId();
   if (!uid) return NextResponse.redirect(`${env.appUrl}/`);
+  if (!(await hasAccess(uid))) return NextResponse.redirect(`${env.appUrl}/start`);
   const [user, accs, stores, owner] = await Promise.all([
     db().from('users').select('name,email').eq('id', uid).maybeSingle(),
     db().from('gmail_accounts').select('import_done,last_error').eq('user_id', uid),
@@ -45,7 +47,7 @@ function bootScript(boot: object) {
   return `window.AL_BOOT=${JSON.stringify(boot).replace(/</g, '\\u003c')};
 (function(){
 function call(n,args,s,f){fetch('/api/rpc',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({fn:n,args:args})})
- .then(function(r){if(r.status==401){location.href='/';throw new Error('Signed out')}return r.json()})
+ .then(function(r){if(r.status==401){location.href='/';throw new Error('Signed out')}if(r.status==402){location.href='/start';throw new Error('Plan ended')}return r.json()})
  .then(function(d){if(d.error)throw new Error(d.error);s&&s(d.result)}).catch(function(e){f&&f(e)})}
 function R(s,f){return new Proxy({},{get:function(t,n){
  if(n==='withSuccessHandler')return function(x){return R(x,f)};
