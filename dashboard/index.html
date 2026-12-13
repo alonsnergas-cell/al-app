@@ -2393,9 +2393,9 @@ document.body.appendChild(ov);
 var q=function(s){return ov.querySelector(s)};
 // globe = the hero object: centred, starts close and slowly pulls back
 function ctr(){var r=mid.getBoundingClientRect();return {x:innerWidth/2-(r.left+r.width/2),y:innerHeight/2-(r.top+r.height/2)}}
-var c=ctr(),K=innerWidth<700?1.08:.9;
+var c=ctr(),PH=innerWidth<700,K=PH?Math.min(1.08,.96*innerWidth/Math.max(1,mid.getBoundingClientRect().width)):.9,KD=PH?.05:.22; // phones: the globe stays inside the screen
 mid.style.willChange='transform';
-var gA=mid.animate([{transform:'translate('+c.x+'px,'+c.y+'px) scale('+(K+.22)+')',opacity:0},{transform:'translate('+c.x+'px,'+c.y+'px) scale('+(K+.12)+')',opacity:1,offset:.12},{transform:'translate('+c.x+'px,'+c.y+'px) scale('+K+')',opacity:1}],{duration:5600,easing:'linear',fill:'forwards'});
+var gA=mid.animate([{transform:'translate('+c.x+'px,'+c.y+'px) scale('+(K+KD)+')',opacity:0},{transform:'translate('+c.x+'px,'+c.y+'px) scale('+(K+KD*.55)+')',opacity:1,offset:.12},{transform:'translate('+c.x+'px,'+c.y+'px) scale('+K+')',opacity:1}],{duration:5600,easing:'linear',fill:'forwards'});
 // numbers count up, reading the live value each frame (works before and after data arrives)
 // last real numbers are kept on this device, so the intro shows them instantly and switches to fresh ones when they arrive
 var CK='al_itr_stats',CA=null;try{CA=JSON.parse(localStorage.getItem(CK)||'null')}catch(e){}
