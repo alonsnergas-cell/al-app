@@ -155,3 +155,16 @@ html{scroll-behavior:smooth}
 .W-more small{color:var(--mute);font-size:12.5px}
 .W-form .btn[disabled]{opacity:.45;cursor:default;box-shadow:none}
 .W-form .btn{font:600 16px Sora,system-ui,sans-serif}
+/* ===== Sign-in guide ===== */
+.S{max-width:600px}.S h2{font-size:clamp(28px,4vw,40px)}
+.S-steps{list-style:none;counter-reset:s;padding:0;margin:0 0 22px;display:grid;gap:12px;text-align:left}
+.S-steps li{counter-increment:s;position:relative;padding:16px 16px 16px 58px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03)}
+.S-steps li::before{content:counter(s);position:absolute;left:16px;top:15px;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#14152f;display:grid;place-items:center;font-weight:700;font-size:14px}
+.S-steps b{display:block;color:#fff;font-size:16px;margin-bottom:4px}.S-steps span{color:var(--mute);font-size:14px;line-height:1.55}.S-steps u{color:#fff;text-decoration-color:var(--gold)}
+.S-mock{margin-top:14px;background:#fff;color:#202124;border-radius:12px;padding:16px 18px 12px;font-family:system-ui,sans-serif;position:relative}
+.S-warn{color:#c5221f;font-size:22px;line-height:1}.S-t{font-size:18px;margin:6px 0 10px}
+.S-box{background:#fce8e6;color:#a50e0e;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.6;position:relative}
+.S-mock span{font-size:inherit;line-height:inherit}.S-link{color:#a50e0e!important;text-decoration:underline;font-weight:600;position:relative}
+.S-tap{position:absolute;left:40%;top:50%;margin-top:-13px;width:26px;height:26px;border-radius:50%;border:3px solid #f2b400;box-shadow:0 0 0 6px rgba(242,180,0,.25);animation:Lp 1.4s infinite}
+.S-cap{font-size:11px;color:#5f6368;margin-top:8px;text-align:right}
+.S-safe{color:var(--mute);font-size:12.5px;margin-bottom:22px}

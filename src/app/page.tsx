@@ -16,7 +16,7 @@ const G = (
 );
 
 function Cta({ label = 'Start 14-day free trial' }: { label?: string }) {
-  return <a className="btn L-cta" href="/api/auth/google">{G}{label}</a>;
+  return <a className="btn L-cta" href="/signin">{G}{label}</a>;
 }
 
 const FAQ: [string, string][] = [
@@ -39,7 +39,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
         <div className="wrap L-navin">
           <a className="logo" href="/">A&amp;L</a>
           <nav><a href="#features">Features</a><a href="#movie">Month movie</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
-          <span className="L-navr"><a className="L-in" href="/api/auth/google">Sign in</a><a className="btn small" href="/api/auth/google">Start free</a></span>
+          <span className="L-navr"><a className="L-in" href="/signin">Sign in</a><a className="btn small" href="/signin">Start free</a></span>
         </div>
       </header>
 
