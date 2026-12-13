@@ -13,7 +13,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
   if (!uid) redirect('/');
   const sp = await searchParams;
   const [user, accs] = await Promise.all([
-    db().from('users').select('email,plan,trial_ends').eq('id', uid).maybeSingle(),
+    db().from('users').select('*').eq('id', uid).maybeSingle(),
     db().from('gmail_accounts').select('id,email,home_store,last_sync,import_done,last_error').eq('user_id', uid).order('created_at'),
   ]);
   if (!user.data) redirect('/');
@@ -58,7 +58,8 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <p><a className="btn small" href="/api/auth/google?mode=add">+ Connect another Gmail</a></p>
 
         <h2>Plan</h2>
-        <p>{user.data.plan === 'trial' ? `Free trial until ${new Date(user.data.trial_ends).toDateString()}.` : `Plan: ${user.data.plan}`}</p>
+        <p>{planText(user.data)}</p>
+        {user.data.sub_portal && <p><a className="btn small ghost" href={user.data.sub_portal}>Manage billing or cancel</a></p>}
 
         <h2>Delete account</h2>
         <p style={{ color: 'var(--mute)' }}>Deletes everything A&amp;L stored for you and removes its access to your Gmail. This cannot be undone. Type DELETE to confirm.</p>
@@ -71,4 +72,14 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       <Footer />
     </>
   );
+}
+
+const STATUS: Record<string, string> = {
+  on_trial: 'Free trial', active: 'Active', past_due: 'Payment failed, please update your card', cancelled: 'Cancelled', expired: 'Ended', unpaid: 'Unpaid', paused: 'Paused',
+};
+function planText(u: { sub_status?: string | null; sub_renews?: string | null }) {
+  if (!u.sub_status) return '$12 a month after a 14-day free trial.';
+  const d = u.sub_renews ? new Date(u.sub_renews).toDateString() : '';
+  const when = u.sub_status === 'on_trial' ? ` until ${d}` : u.sub_status === 'active' ? `, renews ${d}` : u.sub_status === 'cancelled' ? `, open until ${d}` : '';
+  return `${STATUS[u.sub_status] || u.sub_status}${d ? when : ''}.`;
 }

@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { currentUserId } from '@/lib/session';
+import { hasAccess } from '@/lib/billing';
 import { getData } from '@/lib/data';
 import { syncUser } from '@/lib/sync';
 import { db, ok } from '@/lib/db';
@@ -53,6 +54,7 @@ const FNS: Record<string, (uid: string, args: unknown[]) => Promise<unknown>> = 
 export async function POST(req: NextRequest) {
   const uid = await currentUserId();
   if (!uid) return NextResponse.json({ error: 'Signed out. Refresh the page.' }, { status: 401 });
+  if (!(await hasAccess(uid))) return NextResponse.json({ error: 'Your plan has ended. Open the site to continue.' }, { status: 402 });
   let body: { fn?: string; args?: unknown[] };
   try { body = await req.json(); } catch { return NextResponse.json({ error: 'Bad request' }, { status: 400 }); }
   const fn = FNS[String(body.fn)];
