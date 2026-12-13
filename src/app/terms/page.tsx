@@ -8,13 +8,14 @@ export default function Terms() {
       <div className="wrap nav"><a className="logo" href="/">A&amp;L</a></div>
       <div className="doc">
         <h1>Terms of Service</h1>
-        <p>Last updated: December 9, 2026</p>
+        <p>Last updated: December 13, 2026</p>
         <h2>The service</h2>
         <p>A&amp;L shows a live dashboard of your Etsy shops, built from the notification emails Etsy sends to your Gmail. A&amp;L is an independent product and is not made, endorsed or certified by Etsy, Inc.</p>
         <h2>Numbers are estimates</h2>
         <p>Fees, payouts and profit are calculated from Etsy&apos;s emails and your own cost entries. They can differ from your Etsy statements. Use Etsy&apos;s own records for taxes and accounting.</p>
         <h2>Subscription</h2>
-        <p>After a free trial, A&amp;L is a monthly subscription. You can cancel any time; access continues until the end of the paid month. Payments are handled by our payment provider.</p>
+        <p>A&amp;L costs $12 a month after a 14-day free trial. A card is needed to start the trial, and you are not charged if you cancel before it ends. You can cancel any time; access continues until the end of the paid month. See our <a href="/refund">refund policy</a>.</p>
+        <p>Our order process is conducted by our online reseller Paddle.com. Paddle.com is the Merchant of Record for all our orders. Paddle provides all customer service inquiries and handles returns.</p>
         <h2>Your account</h2>
         <p>You are responsible for the Google accounts you connect. You may only connect accounts you own or are allowed to use. You can delete your account and data at any time in Settings.</p>
         <h2>Availability</h2>

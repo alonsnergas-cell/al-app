@@ -1,7 +1,9 @@
 import { redirect } from 'next/navigation';
 import { currentUserId } from '@/lib/session';
 import { db } from '@/lib/db';
-import { checkoutUrl, hasAccess } from '@/lib/billing';
+import { hasAccess, paddle } from '@/lib/billing';
+import { env } from '@/lib/env';
+import { PaddleButton } from './paddle-button';
 import { Footer } from '../footer';
 
 export const dynamic = 'force-dynamic';
@@ -37,8 +39,8 @@ export default async function Start({ searchParams }: { searchParams: Promise<Re
             <ul>
               <li>Your sales history, loaded in minutes</li><li>Live globe, real profit, insights and inbox</li><li>Telegram alerts and the Month movie</li><li>Desktop, iPhone and TV</li>
             </ul>
-            <a className="btn L-cta" href={checkoutUrl(uid, u.email)}>{ended ? 'Restart my plan' : 'Start free trial'}</a>
-            <div className="note">Secure checkout by Lemon Squeezy. We remind you before the trial ends.</div>
+            <PaddleButton {...paddle()} email={u.email} uid={uid} success={`${env.appUrl}/start?paid=1`} label={ended ? 'Restart my plan' : 'Start free trial'} />
+            <div className="note">Secure checkout by Paddle. We remind you before the trial ends.</div>
           </div>
         )}
       </section>

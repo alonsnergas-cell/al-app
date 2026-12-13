@@ -30,5 +30,5 @@ Four free accounts, then one setting each. Order matters: each step gives a valu
 After the site is online: Supabase > SQL Editor > paste `supabase/cron.sql` with your site and CRON_SECRET filled in > Run.
 
 ## Later
-- Payments (Paddle or Lemon Squeezy), Telegram alerts per seller, partner view-only link.
+- Payments: Paddle (see src/lib/billing.ts for the 4 settings, and run supabase/billing.sql), Telegram alerts per seller, partner view-only link.
 - Own domain: Vercel > Settings > Domains; then update APP_URL and the Google redirect URI.
