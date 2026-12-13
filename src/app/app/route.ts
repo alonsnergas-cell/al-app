@@ -68,6 +68,10 @@ html.al-standalone body::before{content:"";position:fixed;left:0;right:0;top:0;h
 html.al-standalone,html.al-standalone body{overscroll-behavior-y:none}
 .cards:has(#kShareC[style*="none"]){grid-template-columns:repeat(2,minmax(0,1fr))}
 body.itr #alGear{display:none}
+/* the closed Inbox drawer waited just off the right edge; on iPhone that made the page wider than the screen */
+#inb:not(.on){transform:none!important;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility 0s .25s}
+#inb.on{opacity:1;visibility:visible;animation:alInbIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes alInbIn{from{transform:translateX(105%)}to{transform:none}}
 #itr .skp{bottom:calc(max(16px,3vh) + env(safe-area-inset-bottom,0px))}
 @media (max-width:700px){
  #itr .t1{top:calc(9vh + env(safe-area-inset-top,0px))}
@@ -76,7 +80,10 @@ body.itr #alGear{display:none}
  #itr .st:has(div:nth-child(4)) div{flex:0 0 40%}
  #itr .st b{font-size:21px}
  #itr .t2{bottom:calc(14vh + env(safe-area-inset-bottom,0px))}
-}</style>
+ header .nav{max-width:100%;overflow-x:auto;scrollbar-width:none}
+ header .nav::-webkit-scrollbar{display:none}
+}
+@media (max-width:380px){header .nav button{padding-left:.55em;padding-right:.55em;font-size:12px}}</style>
 <script>
 // No pinch or double-tap zoom: the dashboard is built for the phone's width, and zooming broke the layout.
 document.addEventListener('gesturestart',function(e){e.preventDefault()});
