@@ -73,7 +73,7 @@ export async function syncAccount(acc: Account, deadline: number, quick = false)
         if (info.kinds.has('sale')) {
           const r = await saveSale(acc, m, home, geoLeft > 0);
           if (r.geo) geoLeft--;
-          if (r.home && !home) { home = r.home; await D.from('gmail_accounts').update({ home_store: home }).eq('id', acc.id); }
+          if (r.home && !home) { home = r.home; await D.from('gmail_accounts').update({ home_store: home }).eq('id', acc.id); await D.from('orders').update({ store: home }).eq('account_id', acc.id).eq('store', 'Unknown'); }
           if (r.added) added++;
         }
         if (info.kinds.has('refund')) keep = (await saveRefund(acc, m)) && keep;

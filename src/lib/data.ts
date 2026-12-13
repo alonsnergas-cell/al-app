@@ -13,9 +13,13 @@ export async function getData(userId: string) {
     D.from('deposits').select('t,amount,currency,store').eq('user_id', userId).order('t'),
     D.from('inbox').select('*').eq('user_id', userId).gte('t', new Date(Date.now() - INBOX_DAYS * 864e5).toISOString()).order('t', { ascending: false }).limit(200),
     D.from('costs').select('k,name,us,ov').eq('user_id', userId),
-    D.from('gmail_accounts').select('last_sync,import_done,last_error,email').eq('user_id', userId),
+    D.from('gmail_accounts').select('id,home_store,last_sync,import_done,last_error,email').eq('user_id', userId),
   ]);
 
+  // A sale email without a "Shop:" line (Etsy's "first sale" email) is saved as "Unknown":
+  // show it under the shop of the Gmail it came from.
+  const homeOf: Record<string, string> = {};
+  ((accs.data || []) as { id: string; home_store: string }[]).forEach((a) => { if (a.home_store) homeOf[a.id] = a.home_store; });
   const CM: Record<string, CostRow> = {};
   // Rows whose key starts with "__al:" hold listings and settings (see listings.ts), not supplier costs.
   const costList = (ok(costs) as { k: string; name: string; us: number | null; ov: Record<string, number> }[]).filter((c) => !c.k.startsWith('__al:')).map((c) => {
@@ -33,7 +37,7 @@ export async function getData(userId: string) {
     const fee = etsyFees(g, +(r.tax as number) || 0);
     const items = (r.items as Item[]) || [];
     const o: Record<string, unknown> = {
-      id: r.order_id, t: Date.parse(r.t as string), store: r.store, g, fee, ref, pay: Math.max(0, g - fee - ref),
+      id: r.order_id, t: Date.parse(r.t as string), store: (r.store === 'Unknown' || !r.store) && homeOf[r.account_id as string] ? homeOf[r.account_id as string] : r.store, g, fee, ref, pay: Math.max(0, g - fee - ref),
       cost: g * DEFAULT_COST_RATE,
       loc: r.lat != null && r.lng != null ? [r.city, r.country, r.lat, r.lng] : null,
       est: true, items, b: r.buyer, cn: r.country, sm: r.supplier_msg, rf: ref > 0,

@@ -28,6 +28,7 @@ export async function POST(req: NextRequest) {
   if (action === 'store') {
     const name = String(f.get('name') || '').replace(/[<>"]/g, '').trim().slice(0, 60);
     ok(await D.from('gmail_accounts').update({ home_store: name }).eq('user_id', uid).eq('id', String(f.get('id'))));
+    if (name) await D.from('orders').update({ store: name }).eq('user_id', uid).eq('account_id', String(f.get('id'))).eq('store', 'Unknown');
     return NextResponse.redirect(`${env.appUrl}/settings?named=1`, 303);
   }
   if (action === 'delete' && f.get('confirm') === 'DELETE') {

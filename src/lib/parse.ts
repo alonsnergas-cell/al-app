@@ -42,6 +42,13 @@ export function shopOf(text: string): string {
   return s ? s.trim().slice(0, 60) : '';
 }
 
+/** The shop name from a link to the shop (etsy.com/shop/Name), for emails with no "Shop:" line. */
+export function shopFromLinks(html: string): string {
+  const n: Record<string, number> = {};
+  for (const m of (html || '').matchAll(/etsy\.com\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?shop\/([A-Za-z0-9]{3,40})/gi)) n[m[1]] = (n[m[1]] || 0) + 1;
+  return Object.keys(n).sort((a, b) => n[b] - n[a])[0] || '';
+}
+
 export function parseSale(m: MailLike): Sale | null {
   const subj = m.subject || '', body = bodyOf(m), all = subj + '\n' + body;
   const id = (all.match(/Order\s*(?:number(?:\s*is)?|no\.?)?\s*[#:]?\s*#?\s*(\d{7,})/i) || [])[1];
@@ -55,7 +62,7 @@ export function parseSale(m: MailLike): Sale | null {
   let tax = tx ? parseFloat(tx[1].replace(/,/g, '')) : 0;
   if (tax >= total) tax = 0;
   return {
-    id, store: shopOf(body), total, tax, currency, items: itemsOf(body), city: addr.city, country: addr.country,
+    id, store: shopOf(body) || shopFromLinks(m.html), total, tax, currency, items: itemsOf(body), city: addr.city, country: addr.country,
     buyer: addr.name ? addr.name + (addr.city ? ', ' + addr.city : '') : '', sm: supplierMsg(body),
   };
 }
