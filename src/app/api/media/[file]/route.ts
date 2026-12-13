@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { NextResponse, type NextRequest } from 'next/server';
 import { currentUserId } from '@/lib/session';
-import { db } from '@/lib/db';
+import { musicAccess } from '@/lib/music';
 
 /**
  * Month-movie songs of the original A&L dashboard. They are commercial songs, so they are played
@@ -12,19 +12,10 @@ import { db } from '@/lib/db';
  */
 const FILE = /^AL_soundtrack(_[a-z]+)?\.mp3$/;
 
-async function allowed(uid: string): Promise<boolean> {
-  const me = (await db().from('users').select('email').eq('id', uid).maybeSingle()).data;
-  if (!me) return false;
-  const list = (process.env.MUSIC_EMAILS || '').toLowerCase().split(',').map((s) => s.trim()).filter(Boolean);
-  if (list.includes(me.email.toLowerCase())) return true;
-  const first = (await db().from('users').select('id').order('created_at', { ascending: true }).limit(1).maybeSingle()).data;
-  return first?.id === uid;
-}
-
 export async function GET(req: NextRequest, ctx: { params: Promise<{ file: string }> }) {
   const { file } = await ctx.params;
   const uid = await currentUserId();
-  if (!FILE.test(file) || !uid || !(await allowed(uid))) return new NextResponse('Not found', { status: 404 });
+  if (!FILE.test(file) || !uid || !(await musicAccess(uid)).allowed) return new NextResponse('Not found', { status: 404 });
   let buf: Buffer;
   try { buf = await readFile(path.join(process.cwd(), 'private-media', file)); } catch { return new NextResponse('Not found', { status: 404 }); }
   const head = { 'Content-Type': 'audio/mpeg', 'Accept-Ranges': 'bytes', 'Cache-Control': 'private, max-age=86400' };

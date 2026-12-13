@@ -1,4 +1,8 @@
+import { stat } from 'node:fs/promises';
+import path from 'node:path';
 import { NextResponse } from 'next/server';
+import { currentUserId } from '@/lib/session';
+import { musicAccess } from '@/lib/music';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,6 +48,20 @@ export async function GET() {
     const r = await fetch(`${u}/rest/v1/users?select=id&limit=1`, { headers: { apikey: k, Authorization: `Bearer ${k}` } });
     out.supabase_test = r.ok ? 'OK: database reachable, tables exist' : `PROBLEM: ${r.status} ${(await r.text()).slice(0, 160)}`;
   } catch (e) { out.supabase_test = `PROBLEM: ${(e as Error).message}`; }
+
+  // Month-movie music: is this signed-in account allowed, and are the song files on the server?
+  try {
+    const f = await stat(path.join(process.cwd(), 'private-media', 'AL_soundtrack_money.mp3'));
+    out.music_files = `OK: songs on server (${Math.round(f.size / 1024)} KB)`;
+  } catch { out.music_files = 'PROBLEM: song files missing on server'; }
+  try {
+    const uid = await currentUserId();
+    if (!uid) out.music_for_you = 'not signed in (open /app first, then this page)';
+    else {
+      const m = await musicAccess(uid);
+      out.music_for_you = { signed_in_as: m.email, allowed: m.allowed, why: m.why };
+    }
+  } catch (e) { out.music_for_you = `PROBLEM: ${(e as Error).message}`; }
 
   return NextResponse.json(out, { headers: { 'Cache-Control': 'no-store' } });
 }
