@@ -3,6 +3,7 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,-apple-system,sans-serif}
 /* iPhone notch and home bar (the pages run edge to edge, also as an installed app) */
 body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
 a{color:var(--gold)}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
 .wrap.nav,.wrap.foot{padding-left:20px;padding-right:20px}

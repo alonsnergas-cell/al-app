@@ -40,16 +40,20 @@ export async function GET() {
     reconnect: accs.data.some((a) => a.last_error === 'reconnect'),
   };
   const html = page
+    .replace(/<meta name="viewport"[^>]*>/, VIEWPORT)
     .replace('</head>', `${PWA_HEAD}</head>`)
     .replace('<script>/*__AL_BOOT__*/</script>', `<script>${bootScript(boot)}</script>${extras(boot)}`);
   return new NextResponse(html, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
 
 /**
+ * Phones: nothing may stick out sideways (the intro's big globe did), or the phone zooms the page out and back, which looks like everything moving.
  * Installable app (PWA): manifest, home-screen icon, full-screen mode on iPhone, service worker.
  * In the installed app a thin navy strip sits under the iPhone status bar so the clock stays readable
  * while the page scrolls. Nothing changes in a normal browser tab.
  */
+const VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">';
+
 const PWA_HEAD = `<link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icons/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -58,8 +62,30 @@ const PWA_HEAD = `<link rel="manifest" href="/manifest.webmanifest">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="A&amp;L">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<style>html.al-standalone body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0b0c2c;z-index:9997;pointer-events:none}
-html.al-standalone,html.al-standalone body{overscroll-behavior-y:none}</style>
+<style>html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:pan-x pan-y}
+html.al-standalone body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:#0b0c2c;z-index:9997;pointer-events:none}
+html.al-standalone,html.al-standalone body{overscroll-behavior-y:none}
+.cards:has(#kShareC[style*="none"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+body.itr #alGear{display:none}
+#itr .skp{bottom:calc(max(16px,3vh) + env(safe-area-inset-bottom,0px))}
+@media (max-width:700px){
+ #itr .t1{top:calc(9vh + env(safe-area-inset-top,0px))}
+ #itr .st{bottom:calc(8vh + env(safe-area-inset-bottom,0px));gap:12px 26px}
+ #itr .st div{flex:0 0 auto}
+ #itr .st:has(div:nth-child(4)) div{flex:0 0 40%}
+ #itr .st b{font-size:21px}
+ #itr .t2{bottom:calc(14vh + env(safe-area-inset-bottom,0px))}
+}</style>
+<script>
+// No pinch or double-tap zoom: the dashboard is built for the phone's width, and zooming broke the layout.
+document.addEventListener('gesturestart',function(e){e.preventDefault()});
+document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+// Settings menu: keep it inside the screen on phones (it opened half off the left edge).
+document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('#setB'))return;setTimeout(function(){
+ var p=document.getElementById('setP');if(!p)return;p.style.transform='';var r=p.getBoundingClientRect();if(!r.width)return;
+ var dx=r.left<8?8-r.left:(r.right>innerWidth-8?innerWidth-8-r.right:0);if(dx)p.style.transform='translateX('+Math.round(dx)+'px)'},30)},true);
+</script>
 <script src="/pwa.js" defer></script>`;
 
 function bootScript(boot: object) {
@@ -76,9 +102,14 @@ window.google={script:{run:R()}};
 })();`;
 }
 
-/** First import screen, and a small settings button. */
+/** First import screen, the settings link and the Gmail warning. */
 function extras(boot: { importing: boolean; reconnect: boolean }) {
-  const gear = `<a href="/settings" title="Settings" style="position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9999;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(11,12,44,.7);border:1px solid rgba(242,217,138,.35);color:#f2d98a;text-decoration:none;font:16px sans-serif;opacity:.6">&#9881;</a>`;
+  // "Account & Gmail" goes into the dashboard's own settings menu (a second floating gear sat on top of the content on phones).
+  const gear = `<script>document.addEventListener('DOMContentLoaded',function(){var p=document.getElementById('setP');
+if(p){var b=document.createElement('button');b.textContent='Account & Gmail';b.onclick=function(){location.href='/settings'};p.insertBefore(b,p.firstChild);return}
+var a=document.createElement('a');a.id='alGear';a.href='/settings';a.title='Settings';a.innerHTML='&#9881;';
+a.setAttribute('style','position:fixed;right:calc(10px + env(safe-area-inset-right,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9999;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(11,12,44,.7);border:1px solid rgba(242,217,138,.35);color:#f2d98a;text-decoration:none;font:16px sans-serif;opacity:.6');
+document.body.appendChild(a)});</script>`;
   const warn = boot.reconnect
     ? `<a href="/settings" style="position:fixed;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top,0px));z-index:9999;background:#f2d98a;color:#0b0c2c;padding:8px 14px;border-radius:10px;font:600 13px sans-serif;text-decoration:none">Gmail access expired. Tap to reconnect.</a>`
     : '';
