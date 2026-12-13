@@ -1,8 +1,14 @@
 :root{--bg:#0b0c2c;--ink:#e6e8ff;--mute:#a3a8d6;--gold:#f2d98a;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.12)}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Sora,system-ui,-apple-system,sans-serif}
+/* iPhone notch and home bar (the pages run edge to edge, also as an installed app) */
+body{padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 a{color:var(--gold)}
 .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+.wrap.nav,.wrap.foot{padding-left:20px;padding-right:20px}
+/* the landing page has a sticky top bar: it carries the notch space itself */
+body:has(.L-nav){padding-top:0}
+.L-nav{padding-top:env(safe-area-inset-top,0px)}
 .nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
 .logo{font-weight:700;font-size:20px;color:var(--gold);text-decoration:none}
 .btn{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:#14152f;border:0;border-radius:12px;padding:14px 22px;font:600 16px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
@@ -116,3 +122,18 @@ html{scroll-behavior:smooth}
 .L-faq p{color:var(--mute);line-height:1.65;margin:12px 0 0}
 .L-final{text-align:center;padding:110px 20px 100px}
 @media(max-width:860px){.L-nav nav{display:none}.L-bento,.L-steps,.L-stats{grid-template-columns:1fr}.L-b.big,.L-b.wide{grid-column:auto}.L-mvin{grid-template-columns:1fr}.L-phone{width:30%;right:6px}.L-toast{display:none}.L-browser{transform:none}.L-hero{padding-top:56px}}
+
+/* ===== Install guide (/install) ===== */
+.inst-hero{display:flex;gap:18px;align-items:center;margin:10px 0 6px}
+.inst-hero img{border-radius:20px;box-shadow:0 10px 36px rgba(0,0,0,.5);flex:none}
+.inst-hero h1{margin:0 0 6px;font-size:clamp(26px,5vw,36px);line-height:1.1}
+.inst-hero p{margin:0;color:var(--mute)}
+.inst-lang{display:flex;gap:6px;margin:14px 0 22px}
+.inst-lang button,.inst-tabs button{background:transparent;border:1px solid var(--line);color:var(--mute);border-radius:999px;padding:7px 14px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+.inst-lang button.on,.inst-tabs button.on{background:var(--gold);border-color:var(--gold);color:#14152f}
+.inst-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.inst-steps{margin:0 0 10px;max-width:none}
+.inst-steps li{line-height:1.55}
+.inst-state{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.inst .btn[disabled]{opacity:.6}
+@media(max-width:520px){.inst-hero{flex-direction:column;align-items:flex-start}.inst-hero img{width:68px;height:68px}}

@@ -2,6 +2,7 @@ import { db, ok } from './db';
 import { decrypt } from './crypto';
 import { accessToken, getMail, listIds, type Mail } from './google';
 import { geocode } from './geo';
+import { pushToUser, saleMsg } from './push';
 import { classifyEtsy, parseDeposit, parseRefund, parseSale, parseShipped, shopOf, bodyOf } from './parse';
 
 /** Gmail searches, the same ones the Apps Script used. */
@@ -18,6 +19,8 @@ export type Account = { id: string; user_id: string; email: string; refresh_toke
 
 const PARALLEL = 8;
 const GEO_PER_RUN = 12;
+/** Sales older than this get no push alert (the first import reads years of history). */
+const PUSH_MAX_AGE = 3 * 3600_000;
 
 /**
  * Reads new Etsy emails of one Gmail account into the database, until `deadline` (ms timestamp).
@@ -113,6 +116,8 @@ async function saveSale(acc: Account, m: Mail, home: string, mayGeocode: boolean
     total: s.total, currency: s.currency, tax: s.tax, city: s.city, country: s.country,
     lat: g ? g[0] : null, lng: g ? g[1] : null, items: s.items, buyer: s.buyer, supplier_msg: s.sm,
   }));
+  // Sale alert on the seller's phones and computers (only for fresh sales, not while importing history).
+  if (Date.now() - m.date.getTime() < PUSH_MAX_AGE) await pushToUser(acc.user_id, saleMsg({ ...s, store }));
   return { added: true, geo: !!(mayGeocode && s.city), home: s.store };
 }
 

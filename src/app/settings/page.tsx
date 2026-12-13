@@ -57,6 +57,10 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         </tbody></table>
         <p><a className="btn small" href="/api/auth/google?mode=add">+ Connect another Gmail</a></p>
 
+        <h2>App and sale alerts</h2>
+        <p style={{ color: 'var(--mute)' }}>Put A&amp;L on your Home Screen like an app and get a notification for every new sale.</p>
+        <p><a className="btn small" href="/install">Install the app and turn on alerts</a></p>
+
         <h2>Plan</h2>
         <p>{planText(user.data)}</p>
         {(user.data.sub_card || user.data.sub_portal) && <p style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
