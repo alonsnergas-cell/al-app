@@ -15,7 +15,7 @@ const QUERIES: { kind: Kind; q: string; max: number }[] = [
 ];
 type Kind = 'sale' | 'refund' | 'shipped' | 'deposit' | 'inbox';
 
-export type Account = { id: string; user_id: string; email: string; refresh_token_enc: string; home_store: string };
+export type Account = { id: string; user_id: string; email: string; refresh_token_enc: string; home_store: string; import_done?: boolean };
 
 const PARALLEL = 8;
 const GEO_PER_RUN = 12;
@@ -27,7 +27,7 @@ const PUSH_MAX_AGE = 3 * 3600_000;
  * Newest emails first, so a seller's first import shows recent sales within seconds.
  * Returns how many new sales were added and whether emails are still waiting.
  */
-export async function syncAccount(acc: Account, deadline: number): Promise<{ added: number; more: boolean }> {
+export async function syncAccount(acc: Account, deadline: number, quick = false): Promise<{ added: number; more: boolean }> {
   const D = db();
   let tok: string;
   try {
@@ -41,8 +41,9 @@ export async function syncAccount(acc: Account, deadline: number): Promise<{ add
   // 1. Which Etsy emails exist, and which are new.
   const kinds = new Map<string, { kinds: Set<Kind>; threadId: string }>();
   const order: string[] = [];
+  // quick: after the first import, only the last 3 days (a few list calls instead of thousands of ids)
   for (const { kind, q, max } of QUERIES) {
-    for (const m of await listIds(tok, q, max)) {
+    for (const m of await listIds(tok, quick ? `${q} newer_than:3d` : q, quick ? 100 : max)) {
       let x = kinds.get(m.id);
       if (!x) { x = { kinds: new Set(), threadId: m.threadId }; kinds.set(m.id, x); order.push(m.id); }
       x.kinds.add(kind);
@@ -99,7 +100,7 @@ export async function syncAccount(acc: Account, deadline: number): Promise<{ add
   }
 
   const more = i < todo.length;
-  await D.from('gmail_accounts').update({ last_sync: new Date().toISOString(), import_done: !more, last_error: '' }).eq('id', acc.id);
+  await D.from('gmail_accounts').update({ last_sync: new Date().toISOString(), ...(quick ? {} : { import_done: !more }), last_error: '' }).eq('id', acc.id);
   return { added, more };
 }
 
@@ -182,4 +183,24 @@ export async function syncUser(userId: string, seconds = 45) {
     more = more || r.more;
   }
   return { added, more };
+}
+
+/**
+ * Called when the open dashboard asks for data (every 30 s): Gmails not checked for `staleSec`
+ * get a quick look at the last 3 days, so a new sale shows within a minute even without the scheduler.
+ */
+export async function freshen(userId: string, staleSec = 60, seconds = 9) {
+  const D = db();
+  const deadline = Date.now() + seconds * 1000;
+  const cut = new Date(Date.now() - staleSec * 1000).toISOString();
+  const accs = ok(await D.from('gmail_accounts').select('id,user_id,email,refresh_token_enc,home_store,import_done,last_sync')
+    .eq('user_id', userId).eq('import_done', true).neq('last_error', 'reconnect').or(`last_sync.is.null,last_sync.lt.${cut}`)) as Account[];
+  let added = 0;
+  for (const a of accs) {
+    if (Date.now() > deadline - 1500) break;
+    // claim it first, so the next poll (or another tab) doesn't check the same Gmail at the same time
+    await D.from('gmail_accounts').update({ last_sync: new Date().toISOString() }).eq('id', a.id);
+    try { added += (await syncAccount(a, deadline, true)).added; } catch (e) { console.error('freshen', a.id, (e as Error).message); }
+  }
+  return added;
 }

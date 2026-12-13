@@ -12,13 +12,13 @@ export const maxDuration = 60;
 export async function GET(req: NextRequest) {
   if (req.headers.get('authorization') !== `Bearer ${env.cronSecret}`) return NextResponse.json({ error: 'Not allowed' }, { status: 401 });
   const deadline = Date.now() + 50_000;
-  const accs = ok(await db().from('gmail_accounts').select('id,user_id,email,refresh_token_enc,home_store')
+  const accs = ok(await db().from('gmail_accounts').select('id,user_id,email,refresh_token_enc,home_store,import_done')
     .neq('last_error', 'reconnect').order('last_sync', { ascending: true, nullsFirst: true }).limit(50)) as Account[];
   let synced = 0, added = 0;
   for (const a of accs) {
     if (Date.now() > deadline - 5000) break;
     try {
-      const r = await syncAccount(a, Math.min(deadline, Date.now() + 20_000));
+      const r = await syncAccount(a, Math.min(deadline, Date.now() + 20_000), !!a.import_done);
       added += r.added;
       synced++;
     } catch (e) {

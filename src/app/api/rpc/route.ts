@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { currentUserId } from '@/lib/session';
 import { hasAccess } from '@/lib/billing';
 import { getData } from '@/lib/data';
-import { syncUser } from '@/lib/sync';
+import { freshen, syncUser } from '@/lib/sync';
 import { db, ok } from '@/lib/db';
 import { getListings, optimizeListing, saveListings, setGeminiKey } from '@/lib/listings';
 
@@ -14,7 +14,7 @@ export const maxDuration = 60;
  * is ignored: the signed-in seller is taken from the session cookie.
  */
 const FNS: Record<string, (uid: string, args: unknown[]) => Promise<unknown>> = {
-  getData: (uid) => getData(uid),
+  getData: async (uid) => { try { await freshen(uid); } catch (e) { console.error('freshen', e); } return getData(uid); },
   syncNow: async (uid) => (await syncUser(uid, 50)).added,
   setGoal: async (uid, [, v]) => {
     ok(await db().from('users').update({ goal: Math.max(0, Math.round(+(v as number) || 0)) }).eq('id', uid));
