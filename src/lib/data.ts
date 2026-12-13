@@ -17,7 +17,8 @@ export async function getData(userId: string) {
   ]);
 
   const CM: Record<string, CostRow> = {};
-  const costList = (ok(costs) as { k: string; name: string; us: number | null; ov: Record<string, number> }[]).map((c) => {
+  // Rows whose key starts with "__al:" hold listings and settings (see listings.ts), not supplier costs.
+  const costList = (ok(costs) as { k: string; name: string; us: number | null; ov: Record<string, number> }[]).filter((c) => !c.k.startsWith('__al:')).map((c) => {
     const ov: Record<string, number> = {};
     Object.keys(c.ov || {}).forEach((k) => { ov[normCountry(k)] = +c.ov[k]; });
     CM[c.k] = { n: c.name, us: c.us == null ? null : +c.us, ov };
