@@ -29,6 +29,10 @@ Four free accounts, then one setting each. Order matters: each step gives a valu
 ## 4. Background sync
 After the site is online: Supabase > SQL Editor > paste `supabase/cron.sql` with your site and CRON_SECRET filled in > Run.
 
+## 5. App and sale alerts (PWA)
+Supabase > SQL Editor: paste all of `supabase/push.sql` > Run. Nothing to add in Vercel: the push keys are made from SESSION_SECRET.
+Sellers install the app from `/install` (also linked in Settings and shown as a small hint on phones).
+
 ## Later
 - Payments: Paddle (see src/lib/billing.ts for the 4 settings, and run supabase/billing.sql), Telegram alerts per seller, partner view-only link.
 - Own domain: Vercel > Settings > Domains; then update APP_URL and the Google redirect URI.
