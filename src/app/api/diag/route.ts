@@ -3,6 +3,7 @@ import path from 'node:path';
 import { NextResponse } from 'next/server';
 import { currentUserId } from '@/lib/session';
 import { musicAccess } from '@/lib/music';
+import { db } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,6 +61,13 @@ export async function GET() {
     else {
       const m = await musicAccess(uid);
       out.music_for_you = { signed_in_as: m.email, allowed: m.allowed, why: m.why };
+      // Which Gmails this account has, and whether any of them is also linked to another A&L account.
+      const mine = (await db().from('gmail_accounts').select('email,import_done,last_error').eq('user_id', uid)).data || [];
+      out.your_gmails = await Promise.all(mine.map(async (g) => {
+        const other = await db().from('gmail_accounts').select('user_id', { count: 'exact', head: true }).eq('email', g.email).neq('user_id', uid);
+        const own = await db().from('users').select('id', { count: 'exact', head: true }).eq('email', g.email).neq('id', uid);
+        return { gmail: g.email, imported: g.import_done, error: g.last_error || '', also_in_other_accounts: (other.count || 0) + (own.count || 0) };
+      }));
     }
   } catch (e) { out.music_for_you = `PROBLEM: ${(e as Error).message}`; }
 

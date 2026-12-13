@@ -29,6 +29,7 @@ export default async function Settings({ searchParams }: { searchParams: Promise
       </div>
       <div className="doc" style={{ paddingTop: 0 }}>
         <h1>Settings</h1>
+        <p style={{ color: 'var(--mute)', marginTop: -8 }}>Signed in as <b style={{ color: 'var(--ink)' }}>{user.data.email}</b>. Sign in with any of the Gmails below, on any device, to open this same dashboard.</p>
         {sp.added && <div className="okmsg">Gmail connected. Its Etsy history loads when you open the dashboard.</div>}
         {sp.removed && <div className="okmsg">Gmail disconnected and its data deleted.</div>}
 
