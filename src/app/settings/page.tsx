@@ -32,16 +32,23 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <p style={{ color: 'var(--mute)', marginTop: -8 }}>Signed in as <b style={{ color: 'var(--ink)' }}>{user.data.email}</b>. Sign in with any of the Gmails below, on any device, to open this same dashboard.</p>
         {sp.added && <div className="okmsg">Gmail connected. Its Etsy history loads when you open the dashboard.</div>}
         {sp.removed && <div className="okmsg">Gmail disconnected and its data deleted.</div>}
+        {sp.named && <div className="okmsg">Shop name saved. With two or more shops, the dashboard shows the shop picker and Store against store.</div>}
 
         <h2>Connected Gmail accounts</h2>
-        <p style={{ color: 'var(--mute)' }}>Each Etsy shop sends its emails to one Gmail. If your shops use different Gmails, connect each one.</p>
+        <p style={{ color: 'var(--mute)' }}>Each shop sends its emails to one Gmail. If your shops use different Gmails, connect each one. The shop name fills in by itself with the first sale; for a shop with no sales yet, type it here.</p>
         <table className="acc"><tbody>
           {list.map((a) => (
             <tr key={a.id}>
               <td>
                 <b>{a.email}</b><br />
+                <form method="post" action="/api/account" style={{ display: 'flex', gap: 6, alignItems: 'center', margin: '6px 0' }}>
+                  <input type="hidden" name="action" value="store" />
+                  <input type="hidden" name="id" value={a.id} />
+                  <small style={{ color: 'var(--mute)' }}>Shop name</small>
+                  <input type="text" name="name" defaultValue={a.home_store || ''} placeholder="e.g. My Lamp Shop" style={{ padding: '6px 10px', width: 170 }} />
+                  <button className="btn small ghost" style={{ padding: '6px 10px' }}>Save</button>
+                </form>
                 <small style={{ color: 'var(--mute)' }}>
-                  {a.home_store ? `Shop: ${a.home_store} · ` : ''}
                   {a.last_error === 'reconnect' ? 'Access expired: connect it again' : a.last_sync ? `Last checked ${new Date(a.last_sync).toUTCString().slice(5, 22)} UTC` : 'Waiting for first import'}
                 </small>
               </td>

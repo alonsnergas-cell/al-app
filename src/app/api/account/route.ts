@@ -8,6 +8,7 @@ import { env } from '@/lib/env';
 /**
  * Settings page forms:
  *  action=disconnect&id=... removes one Gmail account and everything read from it.
+ *  action=store&id=...&name=... sets the shop name of a Gmail (for shops with no sale yet).
  *  action=delete removes the seller's whole account and all data (Google requires this to be possible).
  */
 export async function POST(req: NextRequest) {
@@ -23,6 +24,11 @@ export async function POST(req: NextRequest) {
       ok(await D.from('gmail_accounts').delete().eq('id', acc.id)); // orders, inbox... of this account go with it
     }
     return NextResponse.redirect(`${env.appUrl}/settings?removed=1`, 303);
+  }
+  if (action === 'store') {
+    const name = String(f.get('name') || '').replace(/[<>"]/g, '').trim().slice(0, 60);
+    ok(await D.from('gmail_accounts').update({ home_store: name }).eq('user_id', uid).eq('id', String(f.get('id'))));
+    return NextResponse.redirect(`${env.appUrl}/settings?named=1`, 303);
   }
   if (action === 'delete' && f.get('confirm') === 'DELETE') {
     const accs = ok(await D.from('gmail_accounts').select('refresh_token_enc').eq('user_id', uid)) as { refresh_token_enc: string }[];
