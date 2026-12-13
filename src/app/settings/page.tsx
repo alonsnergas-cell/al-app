@@ -2,6 +2,7 @@ import { redirect } from 'next/navigation';
 import { currentUserId } from '@/lib/session';
 import { db } from '@/lib/db';
 import { Footer } from '../footer';
+import { PartnersForm } from '../welcome/partners-form';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Settings · A&L' };
@@ -68,6 +69,10 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         <h2>App and sale alerts</h2>
         <p style={{ color: 'var(--mute)' }}>Put A&amp;L on your Home Screen like an app and get a notification for every new sale.</p>
         <p><a className="btn small" href="/install">Install the app and turn on alerts</a></p>
+
+        <h2>Alone or with partners</h2>
+        {sp.saved && <div className="okmsg">Saved.</div>}
+        <div style={{ maxWidth: 460 }}><PartnersForm back="settings" partners={user.data.partners || 0} share={user.data.share_pct || 0} button="Save" /></div>
 
         <h2>Plan</h2>
         <p>{planText(user.data)}</p>

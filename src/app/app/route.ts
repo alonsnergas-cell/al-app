@@ -19,22 +19,25 @@ let page: string | null = null;
 export async function GET() {
   const uid = await currentUserId();
   if (!uid) return NextResponse.redirect(`${env.appUrl}/`);
-  if (!(await hasAccess(uid))) return NextResponse.redirect(`${env.appUrl}/start`);
   const [user, accs, stores, owner] = await Promise.all([
-    db().from('users').select('name,email').eq('id', uid).maybeSingle(),
+    db().from('users').select('*').eq('id', uid).maybeSingle(),
     db().from('gmail_accounts').select('import_done,last_error').eq('user_id', uid),
     storesOf(uid),
     musicAccess(uid),
   ]);
   if (!user.data) return NextResponse.redirect(`${env.appUrl}/`);
+  // first visit: alone or with partners? (only once the partners column exists, see supabase/partners.sql)
+  if ('partners' in user.data && user.data.partners == null) return NextResponse.redirect(`${env.appUrl}/welcome`);
+  if (!(await hasAccess(uid))) return NextResponse.redirect(`${env.appUrl}/start`);
   if (!accs.data?.length) return NextResponse.redirect(`${env.appUrl}/settings`);
 
   if (!page) page = await readFile(path.join(process.cwd(), 'dashboard', 'index.html'), 'utf8');
   const first = (user.data.name || user.data.email).split(/[\s@]/)[0];
   const boot = {
     key: 'session', role: 'full', web: true, stores,
-    // the site owner runs the shops with a partner ("My share" = half); other sellers see their whole profit
-    partners: owner.allowed ? 2 : 1,
+    // alone: no "My share"; with partners: "My share" = their % of the profit
+    partners: user.data.partners ?? (owner.allowed ? 2 : 1),
+    share: (user.data.share_pct ?? (owner.allowed ? 50 : 100)) / 100,
     name: first.replace(/[<>&"']/g, ''),
     importing: accs.data.some((a) => !a.import_done),
     reconnect: accs.data.some((a) => a.last_error === 'reconnect'),

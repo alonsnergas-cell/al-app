@@ -25,6 +25,12 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.redirect(`${env.appUrl}/settings?removed=1`, 303);
   }
+  if (action === 'partners') {
+    const n = Math.min(10, Math.max(1, parseInt(String(f.get('partners') || '1'), 10) || 1));
+    const pct = n === 1 ? 100 : Math.min(99, Math.max(1, parseInt(String(f.get('share') || ''), 10) || Math.round(100 / n)));
+    ok(await D.from('users').update({ partners: n, share_pct: pct }).eq('id', uid));
+    return NextResponse.redirect(`${env.appUrl}${f.get('back') === 'settings' ? '/settings?saved=1' : '/app'}`, 303);
+  }
   if (action === 'store') {
     const name = String(f.get('name') || '').replace(/[<>"]/g, '').trim().slice(0, 60);
     ok(await D.from('gmail_accounts').update({ home_store: name }).eq('user_id', uid).eq('id', String(f.get('id'))));

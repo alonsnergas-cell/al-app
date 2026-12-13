@@ -715,7 +715,7 @@ var $=function(i){return document.getElementById(i)};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 var STORES=(window.AL_BOOT&&AL_BOOT.stores&&AL_BOOT.stores.length)?AL_BOOT.stores.slice():['Lantern Studio','Clay & Kiln','Paper Moon'];
 // one store: no store picker or store-vs-store; solo seller: no partner split
-var ONE=STORES.length<=1,ALLS=ONE?(STORES[0]||'My store'):'All stores',SOLO=!!(window.AL_BOOT&&AL_BOOT.web&&!(AL_BOOT.partners>1));window.AL_STORES=STORES;
+var SHARE=(window.AL_BOOT&&AL_BOOT.web&&AL_BOOT.share>0)?AL_BOOT.share:.5,ONE=STORES.length<=1,ALLS=ONE?(STORES[0]||'My store'):'All stores',SOLO=!!(window.AL_BOOT&&AL_BOOT.web&&!(AL_BOOT.partners>1));window.AL_STORES=STORES;
 var CITIES=[['New York','US',40.7,-74],['Los Angeles','US',34,-118.2],['Austin','US',30.3,-97.7],['Chicago','US',41.9,-87.6],['Seattle','US',47.6,-122.3],['Toronto','CA',43.7,-79.4],['London','UK',51.5,-.1],['Manchester','UK',53.5,-2.2],['Berlin','DE',52.5,13.4],['Paris','FR',48.9,2.35],['Amsterdam','NL',52.4,4.9],['Stockholm','SE',59.3,18.1],['Dublin','IE',53.3,-6.3],['Sydney','AU',-33.9,151.2],['Melbourne','AU',-37.8,145],['Tel Aviv','IL',32.1,34.8]];
 var seed=7;function r(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
 var PRODS=['Wabi Sabi Ceramic Jar with Wood Lid','Japandi Silk Pendant Light','Rice Paper Globe Pendant Lamp','Stained Glass Flower Table Lamp','Minimalist Tea Canister','Handmade Ceramic Bud Vase','Linen Fabric Chandelier'];
@@ -739,7 +739,7 @@ function range(){var n=Date.now(),d=new Date();d.setHours(0,0,0,0);var m=d.getTi
   var a=$('d1').value,b=$('d2').value;return[a?new Date(a+'T00:00').getTime():0,b?new Date(b+'T23:59').getTime():n]}
 var RL={today:'today',yest:'yesterday','7d':'last 7 days',month:'this month','12h':'last 12 hours','48h':'last 48 hours',all:'all time',custom:'selected dates'};
 var RP={today:'the day before',yest:'the day before','7d':'the 7 days before',month:'the previous period','12h':'the 12 hours before','48h':'the 48 hours before',custom:'the previous period'};
-var MET={profit:['Net profit',function(o){return o.pay-o.cost}],gross:['Gross revenue',function(o){return o.g}],payout:['Etsy payouts',function(o){return o.pay}],share:['My share',function(o){return(o.pay-o.cost)/2}],orders:['Orders',function(){return 1}]};
+var MET={profit:['Net profit',function(o){return o.pay-o.cost}],gross:['Gross revenue',function(o){return o.g}],payout:['Etsy payouts',function(o){return o.pay}],share:['My share',function(o){return(o.pay-o.cost)*SHARE}],orders:['Orders',function(){return 1}]};
 var cur=[],all=false;
 function fmtV(m,v){if(m=='orders')return Math.round(v).toLocaleString('en-US');return Math.abs(v)>=1e4?AL_CUR.s+(v*AL_CUR.r/1e3).toFixed(1)+'K':money(v)}
 function dur(ms){var h=ms/36e5;return h<=48?Math.round(h)+'h':Math.round(h/24)+'d'}
@@ -748,10 +748,10 @@ function update(){
   var base=ORD.filter(function(o){return!st||o.store==st});
   cur=base.filter(function(o){return o.t>=rg[0]&&o.t<=rg[1]});
   var S={n:cur.length,g:0,pay:0,fee:0,ref:0,cost:0};cur.forEach(function(o){S.g+=o.g;S.pay+=o.pay;S.fee+=o.fee;S.ref+=o.ref;S.cost+=o.cost});
-  var prof=S.pay-S.cost,vals={profit:prof,gross:S.g,payout:S.pay,share:prof/2,orders:S.n};
+  var prof=S.pay-S.cost,vals={profit:prof,gross:S.g,payout:S.pay,share:prof*SHARE,orders:S.n};
   $('mname').textContent=MET[m][0]+', '+(st||ALLS)+' '+RL[rv];
   $('main').innerHTML=m=='orders'?vals.orders.toLocaleString('en-US'):'<small>'+AL_CUR.s+'</small>'+Math.round(vals[m]*AL_CUR.r).toLocaleString('en-US');
-  $('kOrd').textContent=S.n.toLocaleString('en-US');$('kShare').textContent=money(prof/2);$('kPay').textContent=money(S.pay);
+  $('kOrd').textContent=S.n.toLocaleString('en-US');$('kShare').textContent=money(prof*SHARE);$('kPay').textContent=money(S.pay);
   ['main','kOrd','kShare','kPay'].forEach(function(id){countUp($(id),ROLL0)});
   $('kPaySub').textContent=LIVE?(LASTSYNC?'Gmail checked '+ago(new Date(LASTSYNC).getTime()):'Gmail connected'):'Gmail connected (demo)';
   var h12=base.filter(function(o){return Date.now()-o.t<432e5}).length;

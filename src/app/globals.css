@@ -138,3 +138,20 @@ html{scroll-behavior:smooth}
 .inst-state{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
 .inst .btn[disabled]{opacity:.6}
 @media(max-width:520px){.inst-hero{flex-direction:column;align-items:flex-start}.inst-hero img{width:68px;height:68px}}
+/* ===== Welcome question ===== */
+.W{max-width:560px}.W h2{font-size:clamp(28px,4vw,40px)}
+.W-sub{color:var(--mute);margin:-4px 0 26px;line-height:1.55}
+.W-step{color:var(--mute);font-size:13px}
+.W-form{display:flex;flex-direction:column;gap:18px;align-items:center}
+.W-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.W-opts button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:20px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.03);text-align:left;transition:border-color .2s,background .2s}
+.W-opts button b{font-size:17px;color:#fff}.W-opts button span{font-size:13px;color:var(--mute)}
+.W-opts button.on{border-color:var(--gold);background:rgba(242,217,138,.08);box-shadow:0 0 0 3px rgba(242,217,138,.12)}
+.W-more{width:100%;display:flex;flex-direction:column;gap:14px;text-align:left;padding:18px;border-radius:16px;border:1px solid var(--line);background:rgba(0,0,0,.18)}
+.W-more label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14.5px;color:#d6d9ff}
+.W-num{display:flex;gap:6px}.W-num button{all:unset;cursor:pointer;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;border:1px solid var(--line);font-weight:600}
+.W-num button.on{background:var(--gold);color:#14152f;border-color:var(--gold)}
+.W-pct{display:flex;align-items:center;gap:6px;font-weight:600}.W-pct input{width:70px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:#fff;border-radius:10px;padding:8px 10px;font:inherit;text-align:center}
+.W-more small{color:var(--mute);font-size:12.5px}
+.W-form .btn[disabled]{opacity:.45;cursor:default;box-shadow:none}
+.W-form .btn{font:600 16px Sora,system-ui,sans-serif}
