@@ -27,16 +27,16 @@ export async function getListings(uid: string) {
 }
 
 export async function saveListings(uid: string, [, store, rows]: unknown[]) {
-  const st = String(store || '').trim().slice(0, 60);
+  const st = String(store || '').replace(/[<>]/g, '').trim().slice(0, 60);
   if (!st) throw new Error('Pick the store first');
   if (!Array.isArray(rows) || !rows.length) throw new Error('No listings in this file');
   if (rows.length > 3000) throw new Error('Too many listings');
   const clean: Listing[] = rows.map((l: Record<string, unknown>) => ({
-    n: String(l?.n || '').slice(0, 200),
-    desc: String(l?.desc || '').slice(0, 400),
+    n: String(l?.n || '').replace(/[<>]/g, '').slice(0, 200),
+    desc: String(l?.desc || '').replace(/[<>]/g, '').slice(0, 400),
     price: +(l?.price as number) || 0,
-    tags: (Array.isArray(l?.tags) ? l.tags : []).slice(0, 13).map((t: unknown) => String(t).slice(0, 30)),
-    i: /^https:\/\/i\.etsystatic\.com\//.test(String(l?.i || '')) ? String(l.i).slice(0, 300) : '',
+    tags: (Array.isArray(l?.tags) ? l.tags : []).slice(0, 13).map((t: unknown) => String(t).replace(/[<>]/g, '').slice(0, 30)),
+    i: /^https:\/\/i\.etsystatic\.com\/[^\s"'<>\\`]+$/.test(String(l?.i || '')) ? String(l.i).slice(0, 300) : '',
   })).filter((l) => l.n);
   ok(await db().from('costs').upsert({ user_id: uid, k: LS + st, name: st, us: null, ov: clean, updated: new Date().toISOString() }));
   return getListings(uid);

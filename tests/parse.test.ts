@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseSale, classifyEtsy, parseShipped, parseDeposit, parseRefund, costFor, pKey, etsyFees } from '../src/lib/parse.ts';
+import { fromEtsy, parseSale, classifyEtsy, parseShipped, parseDeposit, parseRefund, costFor, pKey, etsyFees } from '../src/lib/parse.ts';
 
 // A made-up sale email (address lines in one cell, split by <br>) in the layout the parser was tuned on (no real buyer data).
 const SALE_HTML = `<html><body><table>
@@ -68,4 +68,17 @@ test('supplier cost per product', () => {
   assert.equal(costFor({ items, cn: 'USA', g: 129 }, { [k]: { n: 'x', us: 20, ov: {} } }), 40);
   assert.equal(costFor({ items, cn: 'USA', g: 129 }, {}), null);
   assert.ok(Math.abs(etsyFees(100, 0) - 11.3) < 1e-9);
+});
+
+test('only real Etsy senders are read (fake "Etsy" emails are skipped)', () => {
+  assert.equal(fromEtsy('Etsy <transaction@etsy.com>'), true);
+  assert.equal(fromEtsy('"Etsy Conversations" <conversations@mail.etsy.com>'), true);
+  assert.equal(fromEtsy('transaction@etsy.com'), true);
+  assert.equal(fromEtsy('etsy.com <sales@fake-shop.net>'), false);
+  assert.equal(fromEtsy('Etsy <etsy.com@gmail.com>'), false);
+  assert.equal(fromEtsy('Etsy <hello@notetsy.com>'), false);
+  assert.equal(fromEtsy('Etsy <x@etsy.com.evil.io>'), false);
+  assert.equal(fromEtsy(''), false);
+  assert.equal(fromEtsy('Etsy <transaction@etsy.com>', 'mx.google.com; dkim=pass; spf=pass; dmarc=pass (p=REJECT)'), true);
+  assert.equal(fromEtsy('Etsy <transaction@etsy.com>', 'mx.google.com; spf=fail; dmarc=fail (p=REJECT)'), false);
 });

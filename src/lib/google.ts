@@ -107,6 +107,9 @@ export type Mail = {
   subject: string;
   to: string;
   messageId: string;
+  /** The From header and Gmail's sender check (Authentication-Results), to tell real Etsy emails from fakes. */
+  from: string;
+  auth: string;
   html: string;
   plain: string;
 };
@@ -135,6 +138,8 @@ export async function getMail(tok: string, id: string): Promise<Mail> {
     subject: h('subject'),
     to: h('to'),
     messageId: h('message-id').replace(/[<>]/g, ''),
+    from: h('from'),
+    auth: h('authentication-results'),
     html: body.html,
     plain: body.plain,
   };

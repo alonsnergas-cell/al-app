@@ -3,6 +3,21 @@ import { costFor, DEFAULT_COST_RATE, etsyFees, normCountry, type CostRow, type I
 
 const INBOX_DAYS = 45;
 
+/**
+ * Text that came out of emails (buyer names, buyer messages, personalisation, shop and product names)
+ * is sent to the dashboard without < and > so it can never turn into code on the page, even where
+ * the page puts it in as HTML. Links must be plain https addresses, photos must be Etsy's.
+ */
+const T = (v: unknown) => String(v ?? '').replace(/[<>]/g, '');
+const URL_OK = (v: unknown) => (/^https:\/\/[^\s"'<>\\`]+$/.test(String(v || '')) ? String(v) : '');
+const IMG_OK = (v: unknown) => (/^https:\/\/i\.etsystatic\.com\/[^\s"'<>\\`]+$/.test(String(v || '')) ? String(v) : '');
+const cleanItems = (items: Item[]) => (Array.isArray(items) ? items : []).map((x) => {
+  const o: Item = { n: T(x?.n), q: +x?.q || 0, p: +x?.p || 0 };
+  const i = IMG_OK(x?.i);
+  if (i) o.i = i;
+  return o;
+});
+
 /** Everything the dashboard shows, in the same shape the Apps Script's getData() returned. */
 export async function getData(userId: string) {
   const D = db();
@@ -26,7 +41,7 @@ export async function getData(userId: string) {
     const ov: Record<string, number> = {};
     Object.keys(c.ov || {}).forEach((k) => { ov[normCountry(k)] = +c.ov[k]; });
     CM[c.k] = { n: c.name, us: c.us == null ? null : +c.us, ov };
-    return { k: c.k, n: c.name, us: c.us == null ? null : +c.us, ov: c.ov || {} };
+    return { k: T(c.k), n: T(c.name), us: c.us == null ? null : +c.us, ov: c.ov || {} };
   });
 
   const shp: Record<string, { t: number; trk: string }> = {};
@@ -35,25 +50,25 @@ export async function getData(userId: string) {
   const out = (ok(orders) as Record<string, unknown>[]).map((r) => {
     const g = +(r.total as number) || 0, ref = +(r.refund as number) || 0;
     const fee = etsyFees(g, +(r.tax as number) || 0);
-    const items = (r.items as Item[]) || [];
+    const items = cleanItems(r.items as Item[]);
     const o: Record<string, unknown> = {
-      id: r.order_id, t: Date.parse(r.t as string), store: (r.store === 'Unknown' || !r.store) && homeOf[r.account_id as string] ? homeOf[r.account_id as string] : r.store, g, fee, ref, pay: Math.max(0, g - fee - ref),
+      id: T(r.order_id), t: Date.parse(r.t as string), store: T((r.store === 'Unknown' || !r.store) && homeOf[r.account_id as string] ? homeOf[r.account_id as string] : r.store), g, fee, ref, pay: Math.max(0, g - fee - ref),
       cost: g * DEFAULT_COST_RATE,
-      loc: r.lat != null && r.lng != null ? [r.city, r.country, r.lat, r.lng] : null,
-      est: true, items, b: r.buyer, cn: r.country, sm: r.supplier_msg, rf: ref > 0,
+      loc: r.lat != null && r.lng != null ? [T(r.city), T(r.country), +(r.lat as number), +(r.lng as number)] : null,
+      est: true, items, b: T(r.buyer), cn: T(r.country), sm: T(r.supplier_msg), rf: ref > 0,
     };
     const c = costFor({ items, cn: String(r.country || ''), g }, CM);
     if (c !== null) { o.cost = c; o.cc = true; }
     const s = shp[r.order_id as string];
-    if (s) { o.shp = s.t; if (s.trk) o.trk = s.trk; }
+    if (s) { o.shp = s.t; if (s.trk) o.trk = T(s.trk); }
     return o;
   });
 
   const deps = (ok(deposits) as { t: string; amount: number; currency: string; store: string }[])
-    .map((d) => ({ t: Date.parse(d.t), a: +d.amount, c: d.currency, store: d.store }));
+    .map((d) => ({ t: Date.parse(d.t), a: +d.amount, c: T(d.currency), store: T(d.store) }));
 
   const inb = (ok(inbox) as Record<string, unknown>[]).map((r) => ({
-    id: r.item_key, t: Date.parse(r.t as string), s: r.store, l: r.level, c: r.type, ti: r.title, p: r.preview, u: r.link, g: r.mail_link, d: !!r.done,
+    id: T(r.item_key), t: Date.parse(r.t as string), s: T(r.store), l: T(r.level), c: T(r.type), ti: T(r.title), p: T(r.preview), u: URL_OK(r.link), g: URL_OK(r.mail_link), d: !!r.done,
   }));
 
   const a = ok(accs) as { last_sync: string | null; import_done: boolean; last_error: string; email: string }[];
@@ -79,7 +94,7 @@ export async function storesOf(userId: string): Promise<string[]> {
   rows.forEach((r) => { if (r.store && r.store !== 'Unknown') n[r.store] = (n[r.store] || 0) + 1; });
   const homes = ok(await db().from('gmail_accounts').select('home_store').eq('user_id', userId)) as { home_store: string }[];
   homes.forEach((h) => { if (h.home_store && !n[h.home_store]) n[h.home_store] = 0; });
-  return Object.keys(n).sort((a, b) => n[b] - n[a]);
+  return Object.keys(n).sort((a, b) => n[b] - n[a]).map(T);
 }
 
 let fxCache: { at: number; rates: Record<string, number> } | null = null;
