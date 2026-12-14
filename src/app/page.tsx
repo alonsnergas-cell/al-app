@@ -38,7 +38,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
       <header className="L-nav">
         <div className="wrap L-navin">
           <a className="logo" href="/">A&amp;L</a>
-          <nav><a href="#features">Features</a><a href="#movie">Month movie</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+          <nav><a href="#features">Features</a><a href="#movie">Month movie</a><a href="/pricing">Pricing</a><a href="#faq">FAQ</a></nav>
           <span className="L-navr"><a className="L-in" href="/signin">Sign in</a><a className="btn small" href="/signin">Start free</a></span>
         </div>
       </header>
