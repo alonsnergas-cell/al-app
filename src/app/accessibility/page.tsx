@@ -14,13 +14,14 @@ export default function Accessibility() {
         <p>We want everyone to be able to use A&amp;L, including people with disabilities. We work to make the site follow the Israeli standard IS 5568 and the international guidelines WCAG 2.1 at level AA.</p>
         <h2>What we did</h2>
         <ul>
+          <li>Text can be enlarged with pinch zoom or the browser&apos;s zoom on the public pages.</li>
           <li>The public pages (home, pricing, sign-in, terms, privacy, refunds) use real headings, links and buttons, so screen readers and the keyboard can move through them.</li>
         </ul>
         <h2>What is not fully accessible yet</h2>
         <ul>
           <li>The dashboard&apos;s globe, charts and month movie are visual. The same numbers (sales, profit, orders) also appear as text on the dashboard.</li>
           <li>Some parts of the dashboard were built for the mouse and touch and may be hard to use with the keyboard alone.</li>
-          <li>Pinch zoom on phones is turned off. On a computer, the browser&apos;s zoom (Ctrl or Cmd and +) works.</li>
+          <li>On the dashboard, pinch zoom on phones is turned off because the layout is built for the phone&apos;s width. On a computer, the browser&apos;s zoom (Ctrl or Cmd and +) works.</li>
           <li>The site has not yet had a full audit by an accessibility expert. We fix problems as we find them.</li>
         </ul>
         <h2>Need help or found a problem?</h2>

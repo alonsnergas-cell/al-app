@@ -17,9 +17,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  // No pinch zoom: pages are laid out for the phone's width (asked by the owner).
-  maximumScale: 1,
-  userScalable: false,
+  // Pinch zoom stays on for the public pages (accessibility). The dashboard (/app) sets its own viewport.
   viewportFit: 'cover',
   themeColor: '#0b0c2c',
 };
