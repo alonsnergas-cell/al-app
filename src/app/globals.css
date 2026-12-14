@@ -11,7 +11,8 @@ a{color:var(--gold)}
 body:has(.L-nav){padding-top:0}
 .L-nav{padding-top:env(safe-area-inset-top,0px)}
 .nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
-.logo{font-weight:700;font-size:20px;color:var(--gold);text-decoration:none}
+.logo{font-weight:700;font-size:20px;color:var(--gold);text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.logo::before{content:"";width:30px;height:30px;border-radius:8px;background:url(/icons/logo-mark.png) center/cover;box-shadow:0 0 0 1px rgba(255,255,255,.08)}
 .btn{display:inline-flex;align-items:center;gap:10px;background:var(--gold);color:#14152f;border:0;border-radius:12px;padding:14px 22px;font:600 16px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
 .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .btn.small{padding:9px 14px;font-size:14px}

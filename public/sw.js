@@ -1,9 +1,9 @@
 /* A&L service worker: offline screen, fast repeat visits, sale alerts.
    Never caches the dashboard's data (/api/*) or personal pages: those always come from the network. */
-const V = 'al-v1';
+const V = 'al-v2';
 const STATIC = 'al-static-' + V;
 const PAGES = 'al-pages-' + V;
-const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/icons/icon-512.png', '/apple-touch-icon.png'];
+const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(STATIC).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
