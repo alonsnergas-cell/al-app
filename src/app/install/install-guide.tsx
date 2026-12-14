@@ -146,7 +146,7 @@ export function InstallGuide() {
     <div className="doc inst" dir={lang === 'he' ? 'rtl' : 'ltr'} style={{ paddingTop: 0 }}>
       <div className="inst-hero">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-192.png" alt="A&L app icon" width={84} height={84} />
+        <img src="/icons/icon-192-c.png" alt="A&L app icon" width={84} height={84} />
         <div>
           <h1>{t.title}</h1>
           <p>{inApp ? t.inApp : t.sub}</p>
