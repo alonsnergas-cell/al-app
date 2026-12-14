@@ -58,8 +58,8 @@ export async function GET() {
 const VIEWPORT = '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">';
 
 const PWA_HEAD = `<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" href="/icons/favicon-32.png" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/icons/favicon-32-c.png" sizes="32x32">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon-c.png">
 <meta name="theme-color" content="#0b0c2c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
