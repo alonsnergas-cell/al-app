@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL, OPERATOR } from '@/lib/owner';
 import { Footer } from '../footer';
 
 export const metadata = { title: 'Terms · A&L' };
@@ -8,7 +9,8 @@ export default function Terms() {
       <div className="wrap nav"><a className="logo" href="/">A&amp;L</a></div>
       <div className="doc">
         <h1>Terms of Service</h1>
-        <p>Last updated: December 13, 2026</p>
+        <p>Last updated: December 14, 2026</p>
+        <p>A&amp;L is operated by {OPERATOR}, a sole proprietor in Israel (&quot;we&quot;). Contact: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
         <h2>The service</h2>
         <p>A&amp;L shows a live dashboard of your Etsy shops, built from the notification emails Etsy sends to your Gmail. A&amp;L is an independent product and is not made, endorsed or certified by Etsy, Inc.</p>
         <h2>Numbers are estimates</h2>

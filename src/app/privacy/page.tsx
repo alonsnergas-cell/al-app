@@ -1,3 +1,4 @@
+import { CONTACT_EMAIL, OPERATOR } from '@/lib/owner';
 import { Footer } from '../footer';
 
 export const metadata = { title: 'Privacy · A&L' };
@@ -36,7 +37,7 @@ export default function Privacy() {
         <p>In Settings you can disconnect any Gmail account (we delete everything read from it and revoke our access) or delete your whole A&amp;L account (we delete all your data). You can also remove A&amp;L&apos;s access at any time from your Google Account, under Security, Third-party apps.</p>
 
         <h2>Contact</h2>
-        <p>Questions about privacy: write to the support address shown in Settings.</p>
+        <p>A&amp;L is operated by {OPERATOR}, a sole proprietor in Israel. Questions about privacy or your data: <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.</p>
       </div>
       <Footer />
     </>
