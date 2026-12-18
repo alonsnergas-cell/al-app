@@ -66,8 +66,8 @@ export default async function Settings({ searchParams }: { searchParams: Promise
         </tbody></table>
         <p><a className="btn small" href="/api/auth/google?mode=add">+ Connect another Gmail</a></p>
 
-        <h2>App and sale alerts</h2>
-        <p style={{ color: 'var(--mute)' }}>Put A&amp;L on your Home Screen like an app and get a notification for every new sale.</p>
+        <h2>App and alerts</h2>
+        <p style={{ color: 'var(--mute)' }}>Put A&amp;L on your Home Screen like an app and get a notification for every new sale, buyer message, case and payout.</p>
         <p><a className="btn small" href="/install">Install the app and turn on alerts</a></p>
 
         <h2>Alone or with partners</h2>

@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   description: 'Every sale on a live 3D globe, real profit after fees and supplier cost, buyer messages, phone sale alerts and a movie of your month. For Etsy sellers and dropshippers, with Shopify, eBay and Amazon next.',
   applicationName: 'A&L',
   icons: {
-    icon: [{ url: '/icons/favicon-32.png', sizes: '32x32' }, { url: '/icons/icon-192.png', sizes: '192x192' }],
-    apple: '/apple-touch-icon.png',
+    icon: [{ url: '/icons/favicon-32-c.png', sizes: '32x32' }, { url: '/icons/icon-192-c.png', sizes: '192x192' }],
+    apple: '/icons/apple-touch-icon-c.png',
   },
   appleWebApp: { capable: true, title: 'A&L', statusBarStyle: 'black-translucent' },
   other: { 'mobile-web-app-capable': 'yes' },

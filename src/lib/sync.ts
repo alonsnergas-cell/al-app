@@ -2,7 +2,7 @@ import { db, ok } from './db';
 import { decrypt } from './crypto';
 import { accessToken, getMail, listIds, type Mail } from './google';
 import { geocode } from './geo';
-import { pushToUser, saleMsg } from './push';
+import { inboxMsg, pushToUser, saleMsg } from './push';
 import { classifyEtsy, fromEtsy, parseDeposit, parseRefund, parseSale, parseShipped, shopOf, bodyOf } from './parse';
 
 /** Gmail searches, the same ones the Apps Script used. */
@@ -19,7 +19,7 @@ export type Account = { id: string; user_id: string; email: string; refresh_toke
 
 const PARALLEL = 8;
 const GEO_PER_RUN = 12;
-/** Sales older than this get no push alert (the first import reads years of history). */
+/** Sales and other Etsy emails older than this get no push alert (the first import reads years of history). */
 const PUSH_MAX_AGE = 3 * 3600_000;
 
 /**
@@ -164,12 +164,19 @@ async function saveInbox(acc: Account, m: Mail, home: string) {
     ? `https://mail.google.com/mail/?authuser=${encodeURIComponent(acc.email)}#search/rfc822msgid%3A${encodeURIComponent(m.messageId)}`
     : '';
   const newer = !old || new Date(old.t).getTime() < m.date.getTime();
+  const store = shopOf(bodyOf(m)) || home || '';
   ok(await D.from('inbox').upsert({
     user_id: acc.user_id, item_key: key, account_id: acc.id,
     t: (newer ? m.date : new Date(old!.t)).toISOString(),
-    store: shopOf(bodyOf(m)) || home || '', level, type: x.c, title, preview: x.p, link: x.link, mail_link: mail,
+    store, level, type: x.c, title, preview: x.p, link: x.link, mail_link: mail,
     closed, done: closed && x.isCase ? true : newer ? false : undefined,
   }));
+  // Alert on the seller's phones: a new buyer message, case, deposit, refund, review or account warning.
+  // Each email is read once (the processed table), so one email gives at most one alert.
+  if ((newer || (closed && !old?.closed)) && Date.now() - m.date.getTime() < PUSH_MAX_AGE) {
+    const msg = inboxMsg({ ...x, closed, key }, store, x.c === 'pay' ? parseDeposit(m) : null);
+    if (msg) await pushToUser(acc.user_id, msg);
+  }
 }
 
 /** Syncs every Gmail account of one seller (the dashboard's refresh button and the first import). */
