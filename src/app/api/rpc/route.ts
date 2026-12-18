@@ -13,6 +13,17 @@ export const maxDuration = 60;
  * The page's shim sends those calls here as {fn, args}. The first argument (the old access key)
  * is ignored: the signed-in seller is taken from the session cookie.
  */
+/** Cost per country, as { country: number }: only numbers, at most 300 countries. */
+function costByCountry(ov: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!ov || typeof ov !== 'object' || Array.isArray(ov)) return out;
+  for (const [k, v] of Object.entries(ov as Record<string, unknown>).slice(0, 300)) {
+    const n = +(v as number);
+    if (isFinite(n)) out[String(k).replace(/[<>]/g, '').slice(0, 60)] = n;
+  }
+  return out;
+}
+
 const FNS: Record<string, (uid: string, args: unknown[]) => Promise<unknown>> = {
   getData: async (uid) => { try { await freshen(uid); } catch (e) { console.error('freshen', e); } return getData(uid); },
   syncNow: async (uid) => (await syncUser(uid, 50)).added,
@@ -25,9 +36,10 @@ const FNS: Record<string, (uid: string, args: unknown[]) => Promise<unknown>> = 
     return true;
   },
   setCost: async (uid, [, k, name, us, ov]) => {
+    if (String(k).startsWith('__al:')) throw new Error('Not allowed'); // those rows hold listings and the Gemini key
     ok(await db().from('costs').upsert({
-      user_id: uid, k: String(k).slice(0, 200), name: String(name || '').slice(0, 200),
-      us: us === '' || us == null ? null : +(us as number), ov: ov && typeof ov === 'object' ? ov : {}, updated: new Date().toISOString(),
+      user_id: uid, k: String(k).slice(0, 200), name: String(name || '').replace(/[<>]/g, '').slice(0, 200),
+      us: us === '' || us == null || !isFinite(+(us as number)) ? null : +(us as number), ov: costByCountry(ov), updated: new Date().toISOString(),
     }));
     return true;
   },

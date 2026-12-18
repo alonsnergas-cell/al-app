@@ -25,7 +25,7 @@ function isStatic(url) {
 }
 
 // Public pages that may be shown offline from the last visit. The dashboard (/app) and settings are not kept.
-const PUBLIC_PAGES = ['/', '/install', '/privacy', '/terms', '/refund'];
+const PUBLIC_PAGES = ['/', '/install', '/privacy', '/terms', '/refund', '/accessibility'];
 
 self.addEventListener('fetch', (e) => {
   const req = e.request;

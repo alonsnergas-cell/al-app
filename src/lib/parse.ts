@@ -18,6 +18,20 @@ export function etsyFees(total: number, tax = 0) { return TX_RATE * (total - tax
 /** Supplier cost when none is known (share of the order total). */
 export const DEFAULT_COST_RATE = 0.35;
 
+/**
+ * Is this really an email from Etsy? The Gmail search "from:(etsy.com)" also finds emails from
+ * addresses like etsy.com@fake.net or a sender NAMED "etsy.com", so anyone could mail a seller a fake
+ * "You made a sale" email (fake orders, fake alerts, harmful text). The sender address must end in
+ * etsy.com, and when Gmail's own sender check (DMARC) failed, the email is a fake.
+ */
+export function fromEtsy(from: string, auth = ''): boolean {
+  const addr = ((from || '').match(/<([^<>]+)>\s*$/) || [, from || ''])[1].trim().toLowerCase();
+  const dom = addr.split('@').pop() || '';
+  if (!addr.includes('@') || !/(^|\.)etsy\.com$/.test(dom)) return false;
+  if (/\bdmarc=fail\b/i.test(auth || '')) return false;
+  return true;
+}
+
 /** Turns an email's HTML into plain lines of text. Etsy product photos stay as "[[img url]]" lines. */
 export function htmlText(html: string): string {
   if (!html) return '';

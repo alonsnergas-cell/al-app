@@ -74,5 +74,16 @@ export async function GET() {
     }
   } catch (e) { out.music_for_you = `PROBLEM: ${(e as Error).message}`; }
 
+  // Setting details (lengths, addresses, accounts) only for the site owner. Everyone else sees OK / PROBLEM lines.
+  let owner = false;
+  try { const uid = await currentUserId(); owner = !!uid && (await musicAccess(uid)).allowed; } catch { /* not the owner */ }
+  if (!owner) {
+    const missing = ['APP_URL', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'SESSION_SECRET', 'ENCRYPTION_KEY', 'CRON_SECRET'].filter((n) => !clean(n));
+    return NextResponse.json({
+      settings: missing.length ? `PROBLEM: missing ${missing.join(', ')}` : 'OK: all settings present',
+      google_test: out.google_test, supabase_test: out.supabase_test, music_files: out.music_files,
+      details: 'Sign in with the owner account to see more.',
+    }, { headers: { 'Cache-Control': 'no-store' } });
+  }
   return NextResponse.json(out, { headers: { 'Cache-Control': 'no-store' } });
 }

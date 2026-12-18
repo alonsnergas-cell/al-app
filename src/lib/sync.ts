@@ -3,7 +3,7 @@ import { decrypt } from './crypto';
 import { accessToken, getMail, listIds, type Mail } from './google';
 import { geocode } from './geo';
 import { inboxMsg, pushToUser, saleMsg } from './push';
-import { classifyEtsy, parseDeposit, parseRefund, parseSale, parseShipped, shopOf, bodyOf } from './parse';
+import { classifyEtsy, fromEtsy, parseDeposit, parseRefund, parseSale, parseShipped, shopOf, bodyOf } from './parse';
 
 /** Gmail searches, the same ones the Apps Script used. */
 const QUERIES: { kind: Kind; q: string; max: number }[] = [
@@ -67,6 +67,7 @@ export async function syncAccount(acc: Account, deadline: number, quick = false)
     for (let k = 0; k < batch.length; k++) {
       const m = mails[k];
       if (!m) continue; // try again next time
+      if (!fromEtsy(m.from, m.auth)) { done.push(m.id); continue; } // fake "Etsy" email: never read it
       const info = kinds.get(batch[k])!;
       let keep = true;
       try {
