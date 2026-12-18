@@ -4,7 +4,7 @@ import { currentUserId } from '@/lib/session';
 export const metadata = { title: 'Sign in · A&L' };
 
 /**
- * Before Google: A&L is new and still in Google's review, so Google shows a "hasn't verified this app"
+ * Before Google: A&L is new and has not finished Google's verification, so Google shows a "hasn't verified this app"
  * screen. This page tells sellers what they will see and how to get through, so nobody gets scared off.
  */
 export default async function SignIn() {
@@ -22,11 +22,11 @@ export default async function SignIn() {
             <li><b>Pick your Gmail</b><span>Choose the Gmail where your store’s sale emails arrive.</span></li>
             <li>
               <b>“Google hasn’t verified this app”</b>
-              <span>This is normal: A&amp;L is new and Google’s review is still in progress. Click <u>Go to al-app-phi.vercel.app (unsafe)</u>. On some screens, click <u>Advanced</u> first, then that link.</span>
+              <span>This is normal: A&amp;L is new and has not finished Google’s verification yet. Click <u>Go to alhq.app (unsafe)</u>. On some screens, click <u>Advanced</u> first, then that link.</span>
               <div className="S-mock" aria-hidden="true">
                 <div className="S-warn">⚠</div>
                 <div className="S-t">Google hasn’t verified this app</div>
-                <div className="S-box">Continue only if you trust the developer.<br /><span className="S-link">Go to al-app-phi.vercel.app (unsafe)<i className="S-tap" /></span></div>
+                <div className="S-box">Continue only if you trust the developer.<br /><span className="S-link">Go to alhq.app (unsafe)<i className="S-tap" /></span></div>
                 <div className="S-cap">What you’ll see (simplified)</div>
               </div>
             </li>
