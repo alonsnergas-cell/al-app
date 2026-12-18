@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true });
   }
   if (body.action === 'test') {
-    const sent = await pushToUser(uid, { title: 'A&L alerts are on', body: 'You will get a ping like this for every new sale.', url: '/app', tag: 'test' });
+    const sent = await pushToUser(uid, { title: 'A&L alerts are on', body: 'You will get a ping like this for new sales, buyer messages, cases and money coming in.', url: '/app', tag: 'test' });
     return NextResponse.json({ ok: sent > 0, sent });
   }
   return NextResponse.json({ error: 'Unknown action' }, { status: 400 });

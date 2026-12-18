@@ -103,6 +103,11 @@ document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length
 document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('#setB'))return;setTimeout(function(){
  var p=document.getElementById('setP');if(!p)return;p.style.transform='';var r=p.getBoundingClientRect();if(!r.width)return;
  var dx=r.left<8?8-r.left:(r.right>innerWidth-8?innerWidth-8-r.right:0);if(dx)p.style.transform='translateX('+Math.round(dx)+'px)'},30)},true);
+// Tapping a message, case or payout alert opens /app#inbox: skip the intro and open the Inbox panel.
+(function(){var n=0;function go(){if(location.hash!=='#inbox')return;var b=document.getElementById('inbB'),i=document.getElementById('inb');
+ if(!b||!i){if(n++<40)setTimeout(go,250);return}var s=document.querySelector('#itr .skp');if(s)s.click();
+ if(!i.classList.contains('on'))b.click();history.replaceState(null,'',location.pathname+location.search)}
+ document.addEventListener('DOMContentLoaded',function(){setTimeout(go,300)});addEventListener('hashchange',function(){n=0;go()})})();
 </script>
 <script src="/pwa.js" defer></script>`;
 

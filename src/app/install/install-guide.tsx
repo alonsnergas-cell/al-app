@@ -15,7 +15,7 @@ type Lang = 'en' | 'he';
 const T = {
   en: {
     title: 'Get A&L on your phone',
-    sub: 'Install A&L like an app: its own icon on your Home Screen, full screen with no browser bars, and an alert on your phone for every new sale.',
+    sub: 'Install A&L like an app: its own icon on your Home Screen, full screen with no browser bars, and an alert on your phone for every new sale, buyer message, case and payout.',
     inApp: 'You are using the A&L app. Nice.',
     tabs: { ios: 'iPhone / iPad', android: 'Android', desktop: 'Computer' } as Record<Dev, string>,
     ios: [
@@ -36,9 +36,9 @@ const T = {
       <><b>Safari on Mac:</b> menu <b>File</b> then <b>Add to Dock</b>.</>,
       <>A&amp;L opens in its own window. Great on a TV or a second screen.</>,
     ],
-    alertsH: 'Sale alerts',
-    alertsP: 'Get a notification on this device the moment a sale comes in.',
-    on: 'Turn on sale alerts', off: 'Turn off', test: 'Send a test alert', busy: 'One moment…',
+    alertsH: 'Alerts',
+    alertsP: 'Get a notification on this device the moment a sale, a buyer message, a case or money from Etsy comes in.',
+    on: 'Turn on alerts', off: 'Turn off', test: 'Send a test alert', busy: 'One moment…',
     st: {
       on: 'Alerts are on for this device.',
       off: 'Alerts are off on this device.',
@@ -53,7 +53,7 @@ const T = {
   },
   he: {
     title: 'A&L בטלפון שלכם',
-    sub: 'מתקינים את A&L כמו אפליקציה: אייקון משלה במסך הבית, מסך מלא בלי שורת הדפדפן, והתראה בטלפון על כל מכירה חדשה.',
+    sub: 'מתקינים את A&L כמו אפליקציה: אייקון משלה במסך הבית, מסך מלא בלי שורת הדפדפן, והתראה בטלפון על כל מכירה חדשה, הודעה מלקוח, קייס וכסף שנכנס.',
     inApp: 'אתם באפליקציית A&L. מעולה.',
     tabs: { ios: 'אייפון / אייפד', android: 'אנדרואיד', desktop: 'מחשב' } as Record<Dev, string>,
     ios: [
@@ -74,8 +74,8 @@ const T = {
       <><b>ספארי במק:</b> תפריט <b>קובץ</b> ואז <b>הוסף ל־Dock</b>.</>,
       <>A&amp;L נפתחת בחלון משלה. מושלם לטלוויזיה או למסך שני.</>,
     ],
-    alertsH: 'התראות על מכירות',
-    alertsP: 'מקבלים התראה במכשיר הזה ברגע שנכנסת מכירה.',
+    alertsH: 'התראות',
+    alertsP: 'מקבלים התראה במכשיר הזה ברגע שנכנסת מכירה, הודעה מלקוח, קייס או כסף מ־Etsy.',
     on: 'הפעלת התראות', off: 'כיבוי', test: 'שליחת התראת בדיקה', busy: 'רגע…',
     st: {
       on: 'ההתראות פועלות במכשיר הזה.',
