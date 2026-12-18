@@ -76,7 +76,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <div className="L-b big"><div className="tx"><h3>Real profit, not revenue</h3><p>Platform fees, refunds and your supplier cost per product, taken off every sale. This is what you actually keep.</p></div><img src="/landing/perf.webp" alt="" /></div>
           <div className="L-b"><div className="tx"><h3>Where is the money coming from?</h3><p>Best countries, best days and the hours your buyers shop, worked out for you.</p></div><img src="/landing/ins.webp" alt="" /></div>
           <div className="L-b"><div className="tx"><h3>Problems, before they hurt</h3><p>Buyer messages, cases, bad reviews and late packages wait for you in one inbox.</p></div><img src="/landing/inb.webp" alt="" /></div>
-          <div className="L-b tg"><div className="tx"><h3>Sale alerts on your phone</h3><p>Install A&amp;L as an app and get a notification for every new sale, right on your lock screen.</p></div>
+          <div className="L-b tg"><div className="tx"><h3>Alerts on your phone</h3><p>Install A&amp;L as an app and get a notification for every new sale, buyer message, case and payout, right on your lock screen.</p></div>
             <div className="L-tg"><div><b>A&amp;L</b> · now<span>New sale · $39.20<br />Lantern Studio · Paris, FR</span></div><div><b>A&amp;L</b> · 2m ago<span>New sale · $86.00<br />Clay &amp; Kiln · Austin, US</span></div></div>
           </div>
           <div className="L-b"><div className="tx"><h3>Goals and dreams</h3><p>Set a monthly goal and the dream it pays for. Watch the bar fill up with every sale.</p></div>

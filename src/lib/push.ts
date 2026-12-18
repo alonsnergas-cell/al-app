@@ -66,3 +66,31 @@ export function saleMsg(s: { total: number; currency: string; store: string; cit
     tag: 'sale',
   };
 }
+
+/**
+ * Text of an alert for an Etsy email that is not a sale: a buyer message, a case, money on its way,
+ * a refund, a review or an account warning. Returns null for emails that need no ping (bills, statements).
+ */
+export function inboxMsg(x: { c: string; l: string; title: string; p: string; isCase: boolean; closed: boolean; ord: string; key: string },
+  store: string, deposit: { amount: number; currency: string } | null): PushMsg | null {
+  const shop = store && store !== 'Unknown' ? store : '';
+  const join = (...a: string[]) => a.filter(Boolean).join(' · ').slice(0, 180);
+  const ord = x.ord ? 'Order #' + x.ord : '';
+  const url = '/app#inbox';
+  if (x.c === 'msg') {
+    const who = (x.title.match(/^Message from (.+)$/i) || [])[1] || '';
+    return { title: who ? `New message · ${who.slice(0, 40)}` : 'New message from a buyer', body: join(shop, x.p || x.title) || 'Open A&L to read it.', url, tag: 'msg-' + x.key };
+  }
+  if (x.c === 'pay') {
+    const money = deposit ? `${deposit.currency || '$'}${deposit.amount.toFixed(2)}` : '';
+    return { title: money ? `Money on its way · ${money}` : 'Money on its way', body: join(shop, x.title) || 'Etsy sent a deposit to your bank.', url, tag: 'pay-' + x.key };
+  }
+  if (x.c === 'case' && x.isCase) {
+    if (x.closed) return { title: 'Case closed', body: join(shop, ord) || 'A buyer case was closed.', url, tag: 'case-' + x.key };
+    return { title: 'New case opened', body: join(shop, ord, x.p || x.title) || 'A buyer opened a case. Answer it fast.', url, tag: 'case-' + x.key };
+  }
+  if (x.c === 'case') return { title: /refund/i.test(x.title) ? 'Refund' : 'Order canceled', body: join(shop, x.title), url, tag: 'ref-' + x.key };
+  if (x.c === 'rev') return { title: x.l === 'r' ? 'Low review, check it' : 'New review', body: join(shop, x.title), url, tag: 'rev-' + x.key };
+  if (x.c === 'acct' && x.l === 'u') return { title: 'Etsy account alert', body: join(shop, x.title), url, tag: 'acct-' + x.key };
+  return null;
+}
