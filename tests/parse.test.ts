@@ -37,7 +37,15 @@ test('reads a sale email', () => {
   assert.equal(s.items[0].q, 2);
   assert.equal(s.items[0].p, 64.5);
   assert.match(s.items[0].i || '', /etsystatic/);
-  assert.match(s.sm, /2 x Large - 60 cm/);
+  assert.match(s.sm, /\n\nSize: Large - 60 cm\nQuantity: 2\n\nJane Example/);
+});
+
+test('supplier message lists every option, even far above the Shop line', () => {
+  const gap = '<tr><td></td></tr>'.repeat(6);
+  const html = SALE_HTML.replace('<tr><td>Size: Large - 60 cm</td></tr>',
+    '<tr><td>Lamp Base Color: Chrome</td></tr>' + gap + '<tr><td>Choose Your Size: L - 48 cm</td></tr>' + gap + '<tr><td>Personalization: Not requested on this item.</td></tr>');
+  const s = parseSale(mail('You made a sale on Etsy - [$129.00, Order #3501234567]', html))!;
+  assert.match(s.sm, /\n\nLamp Base Color: Chrome\nSize: L - 48 cm\nQuantity: 2\n\nJane Example/);
 });
 
 test('no order number means not a sale', () => {

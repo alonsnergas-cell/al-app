@@ -1,5 +1,5 @@
 /**
- * Reading Etsy emails. Ported from the A&L Apps Script (Code_v47), where these rules were
+ * Reading Etsy emails. Ported from the A&L Apps Script (Code_v50), where these rules were
  * tuned on real Etsy emails. Keep them in step: a change here should match a reason seen in a real email.
  */
 
@@ -142,24 +142,48 @@ export function shipTo(body: string): { city: string; country: string; name: str
   return { city, country, name };
 }
 
-/** A ready message for the supplier: variations of each product and the full shipping address. */
-export function supplierMsg(body: string): string {
-  const L = body.split('\n').map((x) => x.trim()), its: { v: string[] }[] = [];
-  const known = /^(quantity|price|item price|item total|transaction id|transaction|shop|sku|order total|subtotal|shipping|sales tax|tax|discount|coupon|processing|ships|ship by|dispatch|delivery|estimated|ready to ship|order|receipt|buyer|gift|note|returns)\b/i;
-  for (let i = 0; i < L.length; i++) {
-    if (!/^Shop\s*:/i.test(L[i])) continue;
+/** Every option the buyer chose for each product ("Size: L", "Lamp Base Color: Chrome", personalization...): one list of lines per product. */
+export function optionsOf(body: string): string[][] {
+  // Empty lines are dropped first: Etsy's email has many of them, and they used to hide the options that are further from the "Shop:" line.
+  const L = body.split('\n').map((x) => x.trim()).filter(String), out: string[][] = [];
+  const anchor = L.some((x) => /^Shop\s*:/i.test(x)) ? /^Shop\s*:/i : /^Transaction ID\s*:/i;
+  const img = /^\[\[img /, notOption = /^(quantity|qty|price|item price|item total|transaction|transaction id|shop|sku|order|order number|order date|order total|total|subtotal|shipping|shipping price|shipping total|sales tax|tax|discount|coupon|processing time|ship by|ships by|dispatch by|estimated delivery|ready to ship)$/i;
+  for (let i = 0, prev = -1; i < L.length; i++) {
+    if (!anchor.test(L[i])) continue;
+    // This product's lines: from its photo (or the previous product) down to its "Shop:" line.
     const v: string[] = [];
-    for (let j = i - 1; j >= Math.max(0, i - 10); j--) {
-      if (/^\[\[img /.test(L[j]) || /^Shop\s*:/i.test(L[j])) break;
-      const m = L[j].match(/^([^:]{1,40}):\s*(.+)$/);
-      if (!m || known.test(m[1])) continue;
-      if (/^personali[sz]ation/i.test(m[1]) && /not requested/i.test(m[2])) continue;
-      v.unshift(m[2].replace(/\s+/g, ' '));
+    let from = prev + 1, photo = false, open = false;
+    for (let j = i - 1; j > prev; j--) if (img.test(L[j])) { from = j + 1; photo = true; break; }
+    // The first line under the photo is the title. It can have a colon, so it is not read as an option.
+    if (photo && i - from > 0 && (L[from].indexOf(':') < 0 || L[from].length > 70)) from++;
+    for (let k = from; k < i; k++) {
+      const m = L[k].match(/^([^:]{1,60}?)\s*:\s*(.*)$/);
+      if (m && !/^https?$/i.test(m[1])) {
+        open = false;
+        if (notOption.test(m[1])) continue;
+        let val = m[2];
+        if (!val && k + 1 < i && L[k + 1].indexOf(':') < 0) val = L[++k]; // the value is on the next line
+        if (!val || /^not requested/i.test(val)) continue;
+        const name = m[1].replace(/^(please\s+)?(choose|select|pick)\s+((your|a|an|the)\s+)?/i, '') || m[1];
+        v.push(name.charAt(0).toUpperCase() + name.slice(1) + ': ' + val);
+        open = /^personali[sz]ation/i.test(name);
+      } else if (open) v[v.length - 1] += ' ' + L[k]; // a personalization text of several lines
     }
-    its.push({ v });
+    out.push(v);
+    prev = i;
   }
-  const parts: string[] = [], q = itemsOf(body);
-  its.forEach((it, k) => { const x = q[k] || ({} as Item), v = it.v.join(' · '); parts.push(((x.q || 1) > 1 ? x.q + ' x ' : '') + (v || x.n || '')); });
+  return out;
+}
+
+/** A ready message for the supplier: every option of each product and the full shipping address. */
+export function supplierMsg(body: string): string {
+  const L = body.split('\n').map((x) => x.trim()), q = itemsOf(body), opts = optionsOf(body);
+  const parts = opts.map((v, k) => {
+    const x = q[k] || ({} as Item), l = v.length ? v.slice() : (x.n ? [x.n] : []);
+    if ((x.q || 1) > 1) l.push('Quantity: ' + x.q);
+    if (opts.length > 1) l.unshift('Item ' + (k + 1) + (v.length && x.n ? ': ' + x.n : ':'));
+    return l.join('\n');
+  }).filter(String);
   let start = -1;
   for (let j = 0; j < L.length; j++) if (/^(shipping address|ship to|deliver to)\b/i.test(L[j])) { start = j + 1; break; }
   const addr: string[] = [];
@@ -169,8 +193,7 @@ export function supplierMsg(body: string): string {
     addr.push(L[k2].replace(/\s+/g, ' '));
   }
   if (!addr.length) return '';
-  const p = parts.filter(String);
-  return 'Hi guys we made a sale\n\n' + (p.join('\n') || '') + (p.length ? '\n\n' : '') + addr.join('\n');
+  return 'Hi guys we made a sale\n\n' + parts.join('\n\n') + (parts.length ? '\n\n' : '') + addr.join('\n');
 }
 
 /** "Your shipping notification sent to ..." email: order number and tracking number. */
