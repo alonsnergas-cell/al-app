@@ -1,4 +1,6 @@
 import { db, ok } from './db';
+import { getSheet } from './sheet';
+import { applyActual } from './sheetrows';
 import { costFor, DEFAULT_COST_RATE, etsyFees, normCountry, type CostRow, type Item } from './parse';
 
 const INBOX_DAYS = 45;
@@ -21,7 +23,7 @@ const cleanItems = (items: Item[]) => (Array.isArray(items) ? items : []).map((x
 /** Everything the dashboard shows, in the same shape the Apps Script's getData() returned. */
 export async function getData(userId: string) {
   const D = db();
-  const [user, orders, shipped, deposits, inbox, costs, accs] = await Promise.all([
+  const [user, orders, shipped, deposits, inbox, costs, accs, sheet] = await Promise.all([
     D.from('users').select('goal').eq('id', userId).single(),
     D.from('orders').select('*').eq('user_id', userId).order('t', { ascending: true }).limit(20000),
     D.from('shipped').select('order_id,t,trk').eq('user_id', userId),
@@ -29,6 +31,7 @@ export async function getData(userId: string) {
     D.from('inbox').select('*').eq('user_id', userId).gte('t', new Date(Date.now() - INBOX_DAYS * 864e5).toISOString()).order('t', { ascending: false }).limit(200),
     D.from('costs').select('k,name,us,ov').eq('user_id', userId),
     D.from('gmail_accounts').select('id,home_store,last_sync,import_done,last_error,email').eq('user_id', userId),
+    getSheet(userId),
   ]);
 
   // A sale email without a "Shop:" line (Etsy's "first sale" email) is saved as "Unknown":
@@ -51,7 +54,7 @@ export async function getData(userId: string) {
     const g = +(r.total as number) || 0, ref = +(r.refund as number) || 0;
     const fee = etsyFees(g, +(r.tax as number) || 0);
     const items = cleanItems(r.items as Item[]);
-    const o: Record<string, unknown> = {
+    const o: Record<string, unknown> & { g: number; ref: number; pay: number; cost: number; est: boolean; cc?: boolean | 's' } = {
       id: T(r.order_id), t: Date.parse(r.t as string), store: T((r.store === 'Unknown' || !r.store) && homeOf[r.account_id as string] ? homeOf[r.account_id as string] : r.store), g, fee, ref, pay: Math.max(0, g - fee - ref),
       cost: g * DEFAULT_COST_RATE,
       loc: r.lat != null && r.lng != null ? [T(r.city), T(r.country), +(r.lat as number), +(r.lng as number)] : null,
@@ -61,7 +64,8 @@ export async function getData(userId: string) {
     if (c !== null) { o.cost = c; o.cc = true; }
     const s = shp[r.order_id as string];
     if (s) { o.shp = s.t; if (s.trk) o.trk = T(s.trk); }
-    return o;
+    // Real payout and supplier cost from the seller's profit sheet, when it is connected.
+    return applyActual(o, sheet.rows[r.order_id as string], !!s);
   });
 
   const deps = (ok(deposits) as { t: string; amount: number; currency: string; store: string }[])
@@ -82,6 +86,7 @@ export async function getData(userId: string) {
     inbox: inb,
     costs: costList,
     costRate: DEFAULT_COST_RATE,
+    sheet: sheet.at ? { at: sheet.at, n: Object.keys(sheet.rows).length } : null,
     ver: String(Date.now()),
     checked,
   };

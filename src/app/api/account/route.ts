@@ -4,11 +4,13 @@ import { db, ok } from '@/lib/db';
 import { decrypt } from '@/lib/crypto';
 import { revoke } from '@/lib/google';
 import { env } from '@/lib/env';
+import { removeSheet } from '@/lib/sheet';
 
 /**
  * Settings page forms:
  *  action=disconnect&id=... removes one Gmail account and everything read from it.
  *  action=store&id=...&name=... sets the shop name of a Gmail (for shops with no sale yet).
+ *  action=sheet removes the numbers received from the profit sheet.
  *  action=delete removes the seller's whole account and all data (Google requires this to be possible).
  */
 export async function POST(req: NextRequest) {
@@ -30,6 +32,10 @@ export async function POST(req: NextRequest) {
     const pct = n === 1 ? 100 : Math.min(99, Math.max(1, parseInt(String(f.get('share') || ''), 10) || Math.round(100 / n)));
     ok(await D.from('users').update({ partners: n, share_pct: pct }).eq('id', uid));
     return NextResponse.redirect(`${env.appUrl}${f.get('back') === 'settings' ? '/settings?saved=1' : '/app'}`, 303);
+  }
+  if (action === 'sheet') {
+    await removeSheet(uid);
+    return NextResponse.redirect(`${env.appUrl}/settings?sheet=0`, 303);
   }
   if (action === 'store') {
     const name = String(f.get('name') || '').replace(/[<>"]/g, '').trim().slice(0, 60);
