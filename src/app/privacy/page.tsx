@@ -9,7 +9,7 @@ export default function Privacy() {
       <div className="wrap nav"><a className="logo" href="/">A&amp;L</a></div>
       <div className="doc">
         <h1>Privacy Policy</h1>
-        <p>Last updated: December 9, 2026</p>
+        <p>Last updated: December 30, 2026</p>
         <p>A&amp;L is a dashboard for Etsy sellers. This page explains what we read, what we keep, and how to delete it.</p>
 
         <h2>What we access</h2>
@@ -20,6 +20,7 @@ export default function Privacy() {
           <li>From sale emails: order number, date, shop name, order total, tax, products (title, quantity, price, photo link), buyer name, city and country, and the shipping address text used for your supplier message.</li>
           <li>From other Etsy emails: their type, date, subject, a short preview, and the Etsy link to answer them.</li>
           <li>What you enter on the dashboard: supplier costs per product and your sales goal.</li>
+          <li>If you connect your profit sheet: order number, Etsy payout and supplier cost of each order. The sheet&apos;s other columns are not sent to us.</li>
           <li>A Google refresh token, encrypted, so your dashboard can update while you are away.</li>
         </ul>
         <p>We never keep the full text of your emails, and we never send, change or delete email.</p>
