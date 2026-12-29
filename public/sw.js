@@ -1,6 +1,6 @@
 /* A&L service worker: offline screen, fast repeat visits, sale alerts.
    Never caches the dashboard's data (/api/*) or personal pages: those always come from the network. */
-const V = 'al-v3';
+const V = 'al-v4';
 const STATIC = 'al-static-' + V;
 const PAGES = 'al-pages-' + V;
 const PRECACHE = ['/offline.html', '/icons/icon-192-c.png', '/icons/icon-512-c.png', '/icons/icon-maskable-512-c.png', '/icons/apple-touch-icon-c.png'];
@@ -19,9 +19,9 @@ self.addEventListener('activate', (e) => {
 
 function isStatic(url) {
   if (url.origin === self.location.origin) {
-    return url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/landing/') || url.pathname.startsWith('/icons/');
+    return url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/landing/') || url.pathname.startsWith('/icons/') || url.pathname.startsWith('/fonts/');
   }
-  return url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
+  return false;
 }
 
 // Public pages that may be shown offline from the last visit. The dashboard (/app) and settings are not kept.

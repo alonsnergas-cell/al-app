@@ -20,11 +20,11 @@ function Cta({ label = 'Start 14-day free trial' }: { label?: string }) {
 }
 
 const FAQ: [string, string][] = [
-  ['Which platforms does it work with?', 'Etsy works today: sales, payouts, refunds, shipping, buyer messages, cases and reviews. Shopify, eBay and Amazon are next. Sign up now and they appear in your dashboard as soon as they are ready, at no extra cost.'],
+  ['Which platforms does it work with?', 'Etsy works today: sales, payouts, refunds, shipping, buyer messages, cases and reviews. We plan to add Shopify, eBay and Amazon, but we can’t promise a date. If they arrive, they are included in your plan at no extra cost.'],
   ['I only have one store. Is it for me?', 'Yes. With one store the dashboard is built around that store: no empty comparisons, no clutter. Add more stores later and it grows with you.'],
   ['I do dropshipping. Will the profit be right?', 'Set your supplier cost per product once (per country if it differs). Every sale then shows what you really keep after platform fees, refunds and your supplier.'],
   ['Is my email safe?', 'A&L only reads. It never sends, changes or deletes email, and it only uses emails from your selling platforms. Your Google access is stored encrypted, and you can disconnect or delete everything in one click.'],
-  ['Why does Google show a warning when I sign in?', 'A&L is new and Google’s review of new apps is still in progress. Click “Advanced” and continue. The access is read-only, and you can remove it any time from your Google account.'],
+  ['Why does Google show a warning when I sign in?', 'A&L is new and has not finished Google’s app verification yet. Click “Advanced” and continue. The access is read-only, and you can remove it any time from your Google account.'],
   ['Do I need a card for the free trial?', 'Yes. You won’t be charged for 14 days, and you can cancel in one click before then. After the trial it’s $12 a month.'],
 ];
 
